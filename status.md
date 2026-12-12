@@ -1,8 +1,8 @@
 # Diamond Scholar — Status
 
-**Current state:** Team Standings now shows each team's estimated chance of finishing in the top 8 beside its name, using the cutoff chosen in this session. Estimates update after games; final standings show 100% for the top 8 and 0% for the rest. All 79 tests, lint, production build, and hidden-browser phone/desktop, refresh, save-preservation, game-update and next-season checks pass. Publication is pending verification.
+**Current state:** Team Standings now shows each team's estimated chance of finishing in the top 8 beside its name, using the cutoff chosen in this session. Estimates update after games; final standings show 100% for the top 8 and 0% for the rest. All 79 tests, lint, production build, and hidden-browser phone/desktop, refresh, save-preservation, game-update and next-season checks pass. Published and verified at the live game address on phone and desktop widths.
 
-**Next move:** Publish the checked playoff-chance update, verify the live game, then refresh https://diamond-scholar.vercel.app and open Team Standings for a playtest.
+**Next move:** Refresh https://diamond-scholar.vercel.app and open Team Standings. Play a game and check the updated playoff chances with Ruben and his son.
 
 ## Playoff chances beside team names — 2026-12-12
 
@@ -12,7 +12,7 @@
 
 • All 79 tests, lint and production build pass. New checks cover repeatability, unchanged saves, eight total places, final tiebreakers, actual remaining computer scores, skipped rest rounds, current results, older saves and new seasons. Hidden-browser checks passed at 320, 390, 600 and 1280 pixels with all 15 labels inside their cells and no horizontal overflow. Refresh preserves percentages, viewing leaves saved profiles unchanged, a finished game updates estimates, final standings show eight 100% labels and seven 0% labels, and Start Next Season resets the season. No page errors. Visual review also found and fixed a stretched desktop Play Ball button. Full-game playtest remains with Ruben and his son.
 
-• Publication pending: Scalekit has no configured Vercel connection or matching tool; use the game's existing GitHub/Vercel release setup and verify the live bundle before calling this published.
+• Code commit `3a85c3d` reached `origin/master`. Vercel deployment `dpl_9DfcGytLigcqqXVx2fe4NWcaBuyD` is Ready at https://diamond-scholar.vercel.app; the live JavaScript and CSS filenames match the checked local build. Live hidden-browser checks at 390 and 1280 pixels show all 15 percentages matching the local test profile, no overflow, a correctly fitting Play Ball button, unchanged saved data and no page errors. Scalekit has no configured Vercel connection or matching tool, so the existing Vercel CLI verified publication; GitHub status was checked through Scalekit.
 
 ## Four difficulty levels — 2026-11-15
 
