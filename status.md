@@ -1,8 +1,8 @@
 # Diamond Scholar — Status
 
-**Current state:** Ruben's five-point playoff rate is implemented and checked: start at 0%, add 5 percentage points per win and subtract 5 per loss after each game, bounded from 0% to 100%. His chosen first-game loss at 0% followed by a win gives 5%. Ties do not change it. All 86 tests, lint, production build and hidden-browser checks pass. Publication is pending verification. The top-8 standings cutoff remains.
+**Current state:** Ruben's five-point playoff rate is live and verified: start at 0%, add 5 percentage points per win and subtract 5 per loss after each game, bounded from 0% to 100%. His chosen first-game loss at 0% followed by a win gives 5%. Ties do not change it. All 86 tests, lint, production build and hidden-browser checks pass. The top-8 standings cutoff remains.
 
-**Next move:** Verify the five-point rule, publish it, then refresh https://diamond-scholar.vercel.app and open Team Standings for a playtest.
+**Next move:** Refresh https://diamond-scholar.vercel.app and open Team Standings. Play a game to try the new saved playoff rate.
 
 ## Five-point playoff rate — 2026-12-12
 
@@ -12,7 +12,7 @@
 
 • All 86 tests, lint and production build pass. Checks cover loss-then-win at the floor, result order, all computer-team results, resting teams, save/reload, stale/duplicate results, older saves, final-season retention and next-season reset. Updated the historical save fixtures to omit a field those old saves never contained. Hidden-browser checks at 320, 390 and 1280 pixels passed with all labels inside their cells and no page errors. Viewing does not change saves; a loss moved 20% to 15%, a win restored 20%, a tie kept 20%, the earned 60% survived season end and a new season reset all teams. A loss at 0% followed by a win displayed 5%, matching Ruben's explicit answer. Full-game playtest remains with Ruben and his son.
 
-• Publication pending verification through the existing GitHub/Vercel setup.
+• Code commit `5d4c0b0` reached `origin/master`. Vercel deployment `dpl_DCbdyNqjRyffbZT9tXuzn5wqYt3z` is Ready at https://diamond-scholar.vercel.app. Live script `/assets/index-DbdbExOS.js` and CSS match the checked build. Live hidden-browser checks at 390 and 1280 pixels confirmed all team rates match the saved local profile, including the 5% earned after a loss then win, with no overflow, changed save or page errors. Full-game playtest remains with Ruben and his son.
 
 ## Earlier playoff estimates — 2026-12-12 (superseded by the five-point rate above)
 
