@@ -39,7 +39,7 @@ export default function StandingsScreen({ profile, onBack, onPlay, onNextSeason,
         {season?.id === 'halloween' && <HalloweenDecorations garland />}
         {season?.id === 'thanksgiving' && <ThanksgivingDecorations garland />}
         <table className="standings-table">
-          <caption>Top {PLAYOFF_TEAMS} teams make the playoff cut. Ranked by winning percentage, then wins, run difference, and team name.</caption>
+          <caption>Finish in the top {PLAYOFF_TEAMS} at season end to make the playoffs. You do not need 13 wins. Ranked by winning percentage, then wins, run difference, and team name.</caption>
           <thead><tr><th scope="col">#</th><th scope="col">Team</th><th scope="col">W</th><th scope="col">L</th><th scope="col">T</th><th scope="col">PCT</th></tr></thead>
           <tbody>
             {standings.map((team, index) => {

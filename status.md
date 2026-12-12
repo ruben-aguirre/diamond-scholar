@@ -1,8 +1,14 @@
 # Diamond Scholar — Status
 
-**Current state:** Ruben's five-point playoff rate is live and verified: start at 0%, add 5 percentage points per win and subtract 5 per loss after each game, bounded from 0% to 100%. His chosen first-game loss at 0% followed by a win gives 5%. Ties do not change it. All 86 tests, lint, production build and hidden-browser checks pass. The top-8 standings cutoff remains.
+**Current state:** Ruben clarified that a top-8 finish is enough to make the playoffs, even with fewer than 13 wins. No 13-win requirement was implemented. The standings caption now says this explicitly; publication of this wording is pending. His saved +5-per-win/−5-per-loss playoff rate remains live and unchanged.
 
-**Next move:** Refresh https://diamond-scholar.vercel.app and open Team Standings. Play a game to try the new saved playoff rate.
+**Next move:** Verify and publish the clarified standings wording, then refresh https://diamond-scholar.vercel.app and open Team Standings for a playtest.
+
+## Top eight qualifies without a 13-win requirement — 2026-12-12
+
+• Ruben initially mentioned 13 wins, then clarified that a top-8 finish is sufficient. Asked “If a team finishes in the top eight with fewer than 13 wins, should it still make the playoffs?”, he answered “Yes — top eight is enough.” The existing top-8 cutoff already matches that answer, so only the standings caption needs clarification. No 13-win threshold or wins-needed counter was added. The saved five-point rate remains unchanged, and playoff games remain unimplemented.
+
+• Validation and publication pending for this wording-only update.
 
 ## Five-point playoff rate — 2026-12-12
 
