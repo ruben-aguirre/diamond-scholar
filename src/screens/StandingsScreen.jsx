@@ -1,4 +1,3 @@
-import { useMemo } from 'react';
 import { getLeagueSeason, getNextLeagueGame, getPlayoffOdds, getStandings, PLAYER_TEAM_ID, PLAYOFF_TEAMS } from '../game/league';
 import HalloweenDecorations from './HalloweenDecorations';
 import ThanksgivingDecorations from './ThanksgivingDecorations';
@@ -6,7 +5,7 @@ import ThanksgivingDecorations from './ThanksgivingDecorations';
 export default function StandingsScreen({ profile, onBack, onPlay, onNextSeason, season }) {
   const standings = getStandings(profile);
   const leagueSeason = getLeagueSeason(profile);
-  const playoffOdds = useMemo(() => getPlayoffOdds(profile), [profile]);
+  const playoffRates = getPlayoffOdds(profile);
   const matchup = getNextLeagueGame(profile);
   const rank = standings.findIndex((team) => team.id === PLAYER_TEAM_ID) + 1;
   return (
@@ -44,16 +43,14 @@ export default function StandingsScreen({ profile, onBack, onPlay, onNextSeason,
           <thead><tr><th scope="col">#</th><th scope="col">Team</th><th scope="col">W</th><th scope="col">L</th><th scope="col">T</th><th scope="col">PCT</th></tr></thead>
           <tbody>
             {standings.map((team, index) => {
-              const chance = playoffOdds[team.id];
-              const chanceLabel = leagueSeason.complete ? `${chance}%`
-                : chance < 1 ? '<1%' : chance > 99 ? '>99%' : `${Math.round(chance)}%`;
+              const rateLabel = `${playoffRates[team.id]}%`;
               return (
                 <tr key={team.id} className={[team.id === PLAYER_TEAM_ID ? 'your-team-row' : '', index === PLAYOFF_TEAMS - 1 ? 'playoff-cutoff-row' : ''].filter(Boolean).join(' ')}>
                   <td>{index + 1}</td>
                   <th scope="row">
                     <div className="league-team-standing">
                       <span><span className="league-team-dot" style={{ backgroundColor: team.primary }} aria-hidden="true" />{team.name}{team.id === PLAYER_TEAM_ID && <span className="league-you">YOU</span>}</span>
-                      <span className="league-playoff-chance" aria-label={`${team.name}: ${chanceLabel} chance of finishing in the top ${PLAYOFF_TEAMS}`}>Playoffs: {chanceLabel}</span>
+                      <span className="league-playoff-chance" aria-label={`${team.name}: ${rateLabel} playoff rate`}>Playoffs: {rateLabel}</span>
                     </div>
                   </th>
                   <td>{team.wins}</td><td>{team.losses}</td><td>{team.ties}</td>
@@ -77,7 +74,7 @@ export default function StandingsScreen({ profile, onBack, onPlay, onNextSeason,
           </section>
         )}
         <p className="standings-help">W = wins · L = losses · T = ties · PCT = winning percentage.</p>
-        <p className="standings-help">Playoffs = chance of finishing in the top {PLAYOFF_TEAMS}. Estimates use current records and the games left, and update after each finished game. Final standings show 100% for the top {PLAYOFF_TEAMS} and 0% for the rest. Playoff games are not available yet.</p>
+        <p className="standings-help">Your playoff rate starts at 0%. Each win adds 5 percentage points and each loss takes away 5. Ties leave it unchanged. The rate stays between 0% and 100%. Losing at 0% keeps it at 0%; winning the next game brings it to 5%. Every team uses this rule. Playoff games are not available yet.</p>
         <p className="standings-help">Your season lasts 20 finished games. Each game advances one league day. Every team plays at most once per day, and one computer team rests. Your team faces all 14 opponents before any rematches. Ties count as half a win.</p>
         <p className="standings-help">Your league starts at 0–0. Earlier games stay in your career record. Saving and leaving a game early does not change standings.</p>
       </main>

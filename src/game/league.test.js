@@ -158,7 +158,9 @@ for (const saved of legacySaves) {
     const legacy = { ...getLeague(profile), version: 1, round: saved.round };
     legacy.teams = legacy.teams.map((team, i) => {
       const [wins, losses, ties, runsFor, runsAgainst] = saved.records[i];
-      return { ...team, wins, losses, ties, runsFor, runsAgainst };
+      const record = { ...team, wins, losses, ties, runsFor, runsAgainst };
+      delete record.playoffRate;
+      return record;
     });
     const p = { ...profile, coins: 321, tokens: 4, fireballs: 3, league: legacy };
     const original = JSON.stringify(p);
@@ -167,6 +169,8 @@ for (const saved of legacySaves) {
     for (let i = 0; i < saved.days; i += 1) {
       expected = { ...expected, league: recordLeagueGame(expected, finish(expected)) };
     }
+    // Historical saves predate the per-game playoff rate.
+    for (const team of expected.league.teams) delete team.playoffRate;
     assert.deepEqual(repaired, expected.league);
     assert.deepEqual(repaired.teams[0], legacy.teams[0]);
     assert.equal(JSON.stringify(p), original);

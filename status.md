@@ -1,10 +1,20 @@
 # Diamond Scholar — Status
 
-**Current state:** Team Standings now shows each team's estimated chance of finishing in the top 8 beside its name, using the cutoff chosen in this session. Estimates update after games; final standings show 100% for the top 8 and 0% for the rest. All 79 tests, lint, production build, and hidden-browser phone/desktop, refresh, save-preservation, game-update and next-season checks pass. Published and verified at the live game address on phone and desktop widths.
+**Current state:** Ruben's five-point playoff rate is implemented and checked: start at 0%, add 5 percentage points per win and subtract 5 per loss after each game, bounded from 0% to 100%. His chosen first-game loss at 0% followed by a win gives 5%. Ties do not change it. All 86 tests, lint, production build and hidden-browser checks pass. Publication is pending verification. The top-8 standings cutoff remains.
 
-**Next move:** Refresh https://diamond-scholar.vercel.app and open Team Standings. Play a game and check the updated playoff chances with Ruben and his son.
+**Next move:** Verify the five-point rule, publish it, then refresh https://diamond-scholar.vercel.app and open Team Standings for a playtest.
 
-## Playoff chances beside team names — 2026-12-12
+## Five-point playoff rate — 2026-12-12
+
+• Ruben's follow-up replaces the forecast with a rate saved after each game: wins add 5 percentage points, losses subtract 5 and ties leave it unchanged, with a 0% floor and 100% ceiling. He explicitly chose “5% — that win adds 5 points from 0%” when asked about losing the first game and winning the second. Earlier losses at the floor do not cancel later wins. Twenty straight wins reach 100%. Completed seasons keep their earned rate instead of forcing the top eight to 100%. A new season resets all rates to 0%.
+
+• Each team saves its rate alongside its season record. Older saves lack game-by-game result order, so their first rate uses the bounded net win/loss total as a starting point; each subsequent finished game follows Ruben's saved-rate rule. Records, rewards, rosters, difficulty, schedule and season length are preserved. Top-8 qualification and the current champion behavior remain separate from this win/loss rate. Playoff games remain unimplemented.
+
+• All 86 tests, lint and production build pass. Checks cover loss-then-win at the floor, result order, all computer-team results, resting teams, save/reload, stale/duplicate results, older saves, final-season retention and next-season reset. Updated the historical save fixtures to omit a field those old saves never contained. Hidden-browser checks at 320, 390 and 1280 pixels passed with all labels inside their cells and no page errors. Viewing does not change saves; a loss moved 20% to 15%, a win restored 20%, a tie kept 20%, the earned 60% survived season end and a new season reset all teams. A loss at 0% followed by a win displayed 5%, matching Ruben's explicit answer. Full-game playtest remains with Ruben and his son.
+
+• Publication pending verification through the existing GitHub/Vercel setup.
+
+## Earlier playoff estimates — 2026-12-12 (superseded by the five-point rate above)
 
 • Ruben chose the top 8 teams after being asked how many of the 15 teams should qualify. Each standings row now shows “Playoffs: N%” beside its team name, with a line below eighth place. The estimate describes a top-8 finish; playoff games remain unimplemented and the page explains that limit. Existing season champion behavior is unchanged.
 
