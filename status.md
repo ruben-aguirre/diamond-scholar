@@ -1,14 +1,14 @@
 # Diamond Scholar — Status
 
-**Current state:** Ruben clarified that a top-8 finish is enough to make the playoffs, even with fewer than 13 wins. No 13-win requirement was implemented. The standings caption now says this explicitly; publication of this wording is pending. His saved +5-per-win/−5-per-loss playoff rate remains live and unchanged.
+**Current state:** Ruben clarified that a top-8 finish is enough to make the playoffs, even with fewer than 13 wins. No 13-win requirement was implemented. The standings caption now says this explicitly and is verified live on phone and desktop widths. His saved +5-per-win/−5-per-loss playoff rate remains unchanged.
 
-**Next move:** Verify and publish the clarified standings wording, then refresh https://diamond-scholar.vercel.app and open Team Standings for a playtest.
+**Next move:** Refresh https://diamond-scholar.vercel.app and open Team Standings for a playtest.
 
 ## Top eight qualifies without a 13-win requirement — 2026-12-12
 
 • Ruben initially mentioned 13 wins, then clarified that a top-8 finish is sufficient. Asked “If a team finishes in the top eight with fewer than 13 wins, should it still make the playoffs?”, he answered “Yes — top eight is enough.” The existing top-8 cutoff already matches that answer, so only the standings caption needs clarification. No 13-win threshold or wins-needed counter was added. The saved five-point rate remains unchanged, and playoff games remain unimplemented.
 
-• Validation and publication pending for this wording-only update.
+• Wording-only code commit `a6746bb` reached `origin/master`; GitHub reports the Vercel deployment succeeded. Lint and production build pass. Live script `/assets/index-DeKMkK3k.js` matches the checked build. Hidden-browser checks at 390 and 1280 pixels confirm the explicit “You do not need 13 wins” caption, the cutoff below eighth place, all 15 rate labels and no overflow or page errors. Game tests were not repeated because no game logic changed.
 
 ## Five-point playoff rate — 2026-12-12
 
