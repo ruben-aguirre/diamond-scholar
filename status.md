@@ -1,8 +1,18 @@
 # Diamond Scholar — Status
 
-**Current state:** Settings now offers Easy, Medium, Hard, and Pro. Each higher level speeds up incoming pitches, narrows swing timing, and makes opposing batters miss less and hit harder. The choice saves per profile and is fixed when a game begins. All 73 tests, lint, production build, and browser settings/save/game-launch checks pass. The production bundle is verified live.
+**Current state:** Team Standings now shows each team's estimated chance of finishing in the top 8 beside its name, using the cutoff chosen in this session. Estimates update after games; final standings show 100% for the top 8 and 0% for the rest. All 79 tests, lint, production build, and hidden-browser phone/desktop, refresh, save-preservation, game-update and next-season checks pass. Publication is pending verification.
 
-**Next move:** Refresh https://diamond-scholar.vercel.app, open the Settings gear, and choose a difficulty. Play a game on Easy, then try the higher levels and report whether Pro feels hard enough.
+**Next move:** Publish the checked playoff-chance update, verify the live game, then refresh https://diamond-scholar.vercel.app and open Team Standings for a playtest.
+
+## Playoff chances beside team names — 2026-12-12
+
+• Ruben chose the top 8 teams after being asked how many of the 15 teams should qualify. Each standings row now shows “Playoffs: N%” beside its team name, with a line below eighth place. The estimate describes a top-8 finish; playoff games remain unimplemented and the page explains that limit. Existing season champion behavior is unchanged.
+
+• Forecasts reuse the real remaining schedule, skipped player rest rounds, fixed computer scores and standings tiebreakers. A repeatable 2,000-sample estimate varies future player scores using smoothed current records and tie rates. Score margins are estimates. Ongoing seasons use <1% and >99% near the endpoints to avoid presenting sampled estimates as certainty. Finished seasons use exact qualification results. No forecast values are saved and no records, rewards, rosters or actual match results are changed.
+
+• All 79 tests, lint and production build pass. New checks cover repeatability, unchanged saves, eight total places, final tiebreakers, actual remaining computer scores, skipped rest rounds, current results, older saves and new seasons. Hidden-browser checks passed at 320, 390, 600 and 1280 pixels with all 15 labels inside their cells and no horizontal overflow. Refresh preserves percentages, viewing leaves saved profiles unchanged, a finished game updates estimates, final standings show eight 100% labels and seven 0% labels, and Start Next Season resets the season. No page errors. Visual review also found and fixed a stretched desktop Play Ball button. Full-game playtest remains with Ruben and his son.
+
+• Publication pending: Scalekit has no configured Vercel connection or matching tool; use the game's existing GitHub/Vercel release setup and verify the live bundle before calling this published.
 
 ## Four difficulty levels — 2026-11-15
 

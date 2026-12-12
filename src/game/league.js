@@ -2,6 +2,7 @@ import { TEAM_CHOICES } from '../data/teams.js';
 
 export const PLAYER_TEAM_ID = 'player';
 export const SEASON_GAMES = 20;
+export const PLAYOFF_TEAMS = 8;
 
 const emptyRecord = { wins: 0, losses: 0, ties: 0, runsFor: 0, runsAgainst: 0 };
 
@@ -143,6 +144,17 @@ export function recordLeagueGame(profile, result) {
   return { ...league, round: next.round + 1, teams };
 }
 
+function winningPercentage(team) {
+  const games = team.wins + team.losses + team.ties;
+  return games ? (team.wins + team.ties / 2) / games : 0;
+}
+
+function compareStandings(a, b) {
+  return winningPercentage(b) - winningPercentage(a) || b.wins - a.wins
+    || (b.runsFor - b.runsAgainst) - (a.runsFor - a.runsAgainst)
+    || a.name.localeCompare(b.name);
+}
+
 export function getStandings(profile) {
   return getLeague(profile).teams.map((team) => {
     const gamesPlayed = team.wins + team.losses + team.ties;
@@ -151,9 +163,82 @@ export function getStandings(profile) {
       name: team.id === PLAYER_TEAM_ID ? profile.teamName : team.name,
       primary: team.id === PLAYER_TEAM_ID ? profile.teamColor.primary : team.primary,
       gamesPlayed,
-      percentage: gamesPlayed ? (team.wins + team.ties / 2) / gamesPlayed : 0,
+      percentage: winningPercentage(team),
     };
-  }).sort((a, b) => b.percentage - a.percentage || b.wins - a.wins
-    || (b.runsFor - b.runsAgainst) - (a.runsFor - a.runsAgainst)
-    || a.name.localeCompare(b.name));
+  }).sort(compareStandings);
+}
+
+export function getPlayoffOdds(profile) {
+  const league = getLeague(profile);
+  const season = getLeagueSeason(profile);
+  const standings = getStandings(profile);
+  const odds = Object.fromEntries(standings.map((team, index) => [team.id,
+    season.complete && index < PLAYOFF_TEAMS ? 100 : 0]));
+  if (season.complete) return odds;
+
+  const projected = standings.map((team) => ({ ...team }));
+  const byId = new Map(projected.map((team) => [team.id, team]));
+  const currentById = new Map(standings.map((team) => [team.id, team]));
+  const player = currentById.get(PLAYER_TEAM_ID);
+  const strength = (team) => (team.wins + team.ties / 2 + 2) / (team.gamesPlayed + 4);
+  const playerStrength = strength(player);
+  const matchups = [];
+  let round = league.round;
+  while (matchups.length < season.gamesRemaining) {
+    const fixtures = getRoundFixtures(league, round);
+    if (fixtures.some((pair) => pair.includes(PLAYER_TEAM_ID))) {
+      for (const [a, b] of fixtures) {
+        if (a === PLAYER_TEAM_ID || b === PLAYER_TEAM_ID) {
+          const opponent = currentById.get(a === PLAYER_TEAM_ID ? b : a);
+          const opponentStrength = strength(opponent);
+          const winWeight = playerStrength * (1 - opponentStrength);
+          matchups.push({
+            opponentId: opponent.id,
+            winChance: winWeight / (winWeight + (1 - playerStrength) * opponentStrength),
+            tieChance: (player.ties + opponent.ties + 1)
+              / (player.gamesPlayed + opponent.gamesPlayed + 20),
+          });
+        } else {
+          const [scoreA, scoreB] = simulatedScores(round, a, b);
+          updateRecord(byId.get(a), scoreA, scoreB);
+          updateRecord(byId.get(b), scoreB, scoreA);
+        }
+      }
+    }
+    round += 1;
+  }
+
+  // CPU scores are fixed by the game; only future player games need sampling.
+  let seed = 0x51f15e;
+  const random = () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  const samples = 2000;
+  for (let sample = 0; sample < samples; sample += 1) {
+    const teams = projected.map((team) => ({ ...team }));
+    const sampleById = new Map(teams.map((team) => [team.id, team]));
+    const samplePlayer = sampleById.get(PLAYER_TEAM_ID);
+    for (const matchup of matchups) {
+      const roll = random();
+      const lowScore = Math.floor(random() * 7);
+      const margin = 1 + Math.floor(random() * 4);
+      let playerScore = lowScore;
+      let opponentScore = lowScore;
+      if (roll >= matchup.tieChance) {
+        if (roll < matchup.tieChance + (1 - matchup.tieChance) * matchup.winChance) {
+          playerScore += margin;
+        } else {
+          opponentScore += margin;
+        }
+      }
+      updateRecord(samplePlayer, playerScore, opponentScore);
+      updateRecord(sampleById.get(matchup.opponentId), opponentScore, playerScore);
+    }
+    for (const team of teams.sort(compareStandings).slice(0, PLAYOFF_TEAMS)) {
+      odds[team.id] += 1;
+    }
+  }
+  for (const id of Object.keys(odds)) odds[id] = odds[id] * 100 / samples;
+  return odds;
 }
