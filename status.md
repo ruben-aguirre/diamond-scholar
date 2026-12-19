@@ -2,7 +2,11 @@
 
 **Current state:** Tap any team name in Team Standings to view its roster. Offers for other teams’ players range from 1 to 150 Scholar Coins. Diamond Packs cost 6 tokens or 1,050 coins. The first-base runner is smaller and closer to the bag.
 
-**Next move:** Playtest a low offer and a higher offer in Team Standings, then check the new signing in My Team.
+**Next move:** Compare eighth and ninth place in Team Standings, then try signing a player and check My Team.
+
+## Player ratings by rank — 2026-12-19
+
+Computer starters follow the current standings. The first-place starting nine average 8.5 and eighth place averages 6.75. Every starter in the top eight rates above 6. Ninth place averages 5.5 and fifteenth averages 4. Your players and past transfers keep their skills. The existing offer rule uses the displayed rating.
 
 ## Buying players — 2026-12-19
 

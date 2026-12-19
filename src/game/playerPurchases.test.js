@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { starterRoster } from '../data/players.js';
-import { getLeague, getNextLeagueGame, recordLeagueGame, startNextLeagueSeason } from './league.js';
+import { playerAverage, starterRoster } from '../data/players.js';
+import { getLeague, getNextLeagueGame, getStandings, recordLeagueGame, startNextLeagueSeason } from './league.js';
 import { makeOffer, teamPlayers } from './playerPurchases.js';
 import { offerPlayer } from './playerSales.js';
 
@@ -17,6 +17,33 @@ test('each club has a consistent roster and the home team shows its real players
   assert.equal(new Set(players.map((p) => p.name)).size, 126);
   assert.equal(new Set(players.map((p) => p.id)).size, 126);
   assert.deepEqual(teamPlayers(profile, getLeague(profile).teams[1])[0], player);
+});
+
+test('higher-ranked clubs have stronger starters and the top eight all clear 6', () => {
+  const p = { ...profile, league: getLeague(profile) };
+  const check = () => {
+    let previous = Infinity;
+    for (const [index, club] of getStandings(p).entries()) {
+      if (club.id === 'player') continue;
+      const players = teamPlayers(p, club);
+      for (const pl of players) {
+        for (const stat of [pl.batting, pl.pitching, pl.fielding, pl.speed]) {
+          assert.ok(Number.isInteger(stat) && stat >= 1 && stat <= 10);
+        }
+        assert.ok(index < 8 ? playerAverage(pl) > 6 : playerAverage(pl) <= 6);
+      }
+      const total = players.reduce((sum, pl) => sum + playerAverage(pl), 0);
+      assert.ok(total < previous);
+      previous = total;
+    }
+  };
+  check();
+  p.league.teams[1].losses = 1;
+  p.league.teams[1].runsAgainst = 10;
+  check();
+  assert.equal(teamPlayers(p, team)[0].id, player.id);
+  assert.ok(playerAverage(teamPlayers(p, team)[0]) < playerAverage(player));
+  assert.deepEqual(teamPlayers(p, clubs[0]), starterRoster);
 });
 
 test('offers check both skill and price, and a no costs nothing', () => {
