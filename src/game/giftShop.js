@@ -1,11 +1,11 @@
 import { evaluateSigning } from './playerPurchases.js';
 
-export const TOKEN_COST = 10;
-export const COIN_REWARD = 50;
+export const COIN_COST = 50;
+export const TOKEN_REWARD = 2;
 
-export function exchangeTokens(profile) {
-  if (!Number.isInteger(profile.tokens) || profile.tokens < TOKEN_COST) return null;
-  return { tokens: profile.tokens - TOKEN_COST, coins: (profile.coins || 0) + COIN_REWARD };
+export function buyTokens(profile) {
+  if (!Number.isInteger(profile.coins) || profile.coins < COIN_COST) return null;
+  return { coins: profile.coins - COIN_COST, tokens: (profile.tokens ?? 0) + TOKEN_REWARD };
 }
 
 const veterans = [

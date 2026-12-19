@@ -18,7 +18,7 @@ Only the top eight qualify. Everyone else can start and follow the bracket. Quar
 
 Ruben specified that only starting the tournament starts the timer. Each completed playoff game gives the player another calendar month. The game checks the saved deadline on return and while open. A month of inactivity forfeits the series to the opponent. After elimination the player can advance the remaining teams one game per series at a time. Pause & save between pitches keeps the current game in the same browser profile without extending the deadline.
 
-Gift Shop remains separate from Card Shop. Trade 10 tokens for 50 Scholar Coins or offer 1–150 Scholar Coins directly to a free agent.
+Gift Shop remains separate from Card Shop. Spend 50 Scholar Coins to buy 2 tokens or offer 1–150 Scholar Coins directly to a free agent.
 
 ## Gift Shop — 2026-12-19
 

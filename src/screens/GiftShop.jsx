@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { playerAverage } from '../data/players';
 import { MAX_TEAM } from '../game/cardPacks';
-import { availableAgents, exchangeTokens, COIN_REWARD, TOKEN_COST } from '../game/giftShop';
+import { availableAgents, buyTokens, COIN_COST, TOKEN_REWARD } from '../game/giftShop';
 import LeagueRoster from './LeagueRoster';
 import './GiftShop.css';
 
@@ -9,13 +9,14 @@ export default function GiftShop({ profile, onUpdateProfile, onBack }) {
   const [agent, setAgent] = useState(null);
   const [traded, setTraded] = useState(false);
   const tokens = profile.tokens || 0;
+  const coins = profile.coins || 0;
   const full = profile.roster.length >= MAX_TEAM;
   const agents = availableAgents(profile);
   useEffect(() => { window.scrollTo(0, 0); }, []);
 
   function trade() {
-    if (tokens < TOKEN_COST) return;
-    onUpdateProfile((p) => p.tokens === tokens ? exchangeTokens(p) : {});
+    if (coins < COIN_COST) return;
+    onUpdateProfile((p) => p.coins === coins ? buyTokens(p) : {});
     setTraded(true);
   }
 
@@ -27,15 +28,15 @@ export default function GiftShop({ profile, onUpdateProfile, onBack }) {
       </header>
       <main>
         <div className="gift-wallet" aria-live="polite">
-          <span>🎟️ {tokens} tokens</span><span>🪙 {profile.coins || 0} Scholar Coins</span>
+          <span>🎟️ {tokens} tokens</span><span>🪙 {coins} Scholar Coins</span>
         </div>
         <section className="gift-trade">
           <div>
-            <h2>{TOKEN_COST} tokens → {COIN_REWARD} Scholar Coins</h2>
-            <p role="status">{traded ? 'Trade complete! The coins are in your wallet.' :
-              tokens < TOKEN_COST ? 'Get five study answers right in a row to earn a token.' : 'Trade tokens whenever you need more coins.'}</p>
+            <h2>{COIN_COST} Scholar Coins → {TOKEN_REWARD} tokens</h2>
+            <p role="status">{traded ? `You got ${TOKEN_REWARD} tokens!` :
+              coins < COIN_COST ? `You need ${COIN_COST - coins} more Scholar ${coins === COIN_COST - 1 ? 'Coin' : 'Coins'}.` : 'Use tokens for player upgrades or Diamond Packs.'}</p>
           </div>
-          <button className="btn" disabled={tokens < TOKEN_COST} onClick={trade}>Trade {TOKEN_COST} tokens</button>
+          <button className="btn" disabled={coins < COIN_COST} onClick={trade}>Buy {TOKEN_REWARD} tokens</button>
         </section>
         <section>
           <div className="agent-heading"><h2>Free agents</h2><strong>My team · {profile.roster.length}/{MAX_TEAM}</strong></div>

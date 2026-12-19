@@ -1,24 +1,25 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { starterRoster } from '../data/players.js';
-import { availableAgents, exchangeTokens, offerAgent } from './giftShop.js';
+import { availableAgents, buyTokens, offerAgent } from './giftShop.js';
 import { offerPlayer } from './playerSales.js';
 import { getLeague } from './league.js';
 
 const profile = { teamName: 'Archers', tokens: 10, coins: 0, roster: starterRoster, lineup: starterRoster.map(p => p.id) };
 const [first, second] = availableAgents(profile);
 
-test('exchange takes exactly 10 tokens and adds 50 coins even with a full roster', () => {
-  for (const tokens of [undefined, 0, 9, 10.5]) assert.equal(exchangeTokens({ ...profile, tokens }), null);
-  const p = { ...profile, coins: 30, tokens: 21, roster: [...starterRoster, ...starterRoster.slice(0, 3)] };
-  Object.assign(p, exchangeTokens(p));
-  assert.deepEqual(exchangeTokens(p), { coins: 130, tokens: 1 });
-  Object.assign(p, exchangeTokens(p));
-  assert.equal(exchangeTokens(p), null);
+test('50 coins buy 2 tokens, including with a full roster or an older save', () => {
+  for (const coins of [undefined, 0, 49, 50.5]) assert.equal(buyTokens({ ...profile, coins }), null);
+  assert.deepEqual(buyTokens({ coins: 50 }), { coins: 0, tokens: 2 });
+  const p = { ...profile, coins: 101, tokens: 1, roster: [...starterRoster, ...starterRoster.slice(0, 3)] };
+  Object.assign(p, buyTokens(p));
+  assert.deepEqual(buyTokens(p), { coins: 1, tokens: 5 });
+  Object.assign(p, buyTokens(p));
+  assert.equal(buyTokens(p), null);
 });
 
 test('a veteran can decline then sign directly without changing team standings', () => {
-  const p = { ...profile, ...exchangeTokens(profile) };
+  const p = { ...profile, coins: 50, tokens: 0 };
   assert.ok(availableAgents(p).every(a => a.yearsPlayed === 6));
   assert.equal(offerAgent(p, first.id, 49).status, 'declined');
   assert.equal(offerAgent(p, second.id, 49).status, 'declined');
