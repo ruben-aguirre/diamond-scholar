@@ -16,6 +16,7 @@ import StudyBreak from './StudyBreak';
 import DidYouKnowCard from './DidYouKnowCard';
 import WinFireworks from './WinFireworks';
 import { drawNightAtmosphere, drawNightStadium } from '../game/nightStadium';
+import { drawSnow, winterBackdrop } from '../game/christmasStadium';
 import { getPitcherPose } from '../game/pitcherPose';
 import { getNextLeagueGame } from '../game/league';
 import { getGameDifficulty, swingTiming } from '../game/gameSettings';
@@ -1901,6 +1902,8 @@ function drawBatterSprite(ctx, sprites, batSwingT, opponent = false) {
 
 export default function GameScreen({ profile, onGameEnd, onSaveAndExit, season, leagueMatchup, onTokenReward }) {
   const halloween = season?.id === 'halloween';
+  const christmas = season?.id === 'christmas';
+  const winter = useMemo(() => christmas ? winterBackdrop() : null, [christmas]);
   const [matchup] = useState(() => leagueMatchup || getNextLeagueGame(profile));
   const [game, setGame] = useState(() => ({ ...createGameState(profile), opponentName: matchup.opponent.name }));
   const [tokenRewardId] = useState(() => crypto.randomUUID());
@@ -1991,8 +1994,9 @@ export default function GameScreen({ profile, onGameEnd, onSaveAndExit, season, 
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     let alive = true;
+    const motion = winter && window.matchMedia('(prefers-reduced-motion: reduce)');
 
-    const render = () => {
+    const render = (time) => {
       if (!alive) return;
       ctx.clearRect(0, 0, CW, CH);
 
@@ -2021,6 +2025,10 @@ export default function GameScreen({ profile, onGameEnd, onSaveAndExit, season, 
         drawFielder(ctx, sbPos.x, sbPos.y, FIELDER_SCALE);
         // Infield (dirt, foul lines, batter's box, home plate)
         drawInfield(ctx);
+      }
+      if (winter) {
+        ctx.drawImage(winter, 0, 0);
+        drawSnow(ctx, motion.matches ? 0 : time / 1000);
       }
       const pitcherPose = getPitcherPose({
         ready: game.phase === GAME_PHASES.BATTING
@@ -2259,7 +2267,7 @@ export default function GameScreen({ profile, onGameEnd, onSaveAndExit, season, 
     // any displayed value changes so the scoreboard stays in sync.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
-    game.phase, game.bases, profile.teamColor, halloween,
+    game.phase, game.bases, profile.teamColor, halloween, winter,
     game.playerScore, game.aiScore, game.inning, game.isTopHalf,
     game.balls, game.strikes, game.outs, game.fireballs,
   ]);
