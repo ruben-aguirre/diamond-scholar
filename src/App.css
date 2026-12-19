@@ -127,6 +127,23 @@
 .standings-table .your-team-row { background: color-mix(in srgb, var(--green) 15%, var(--card)); font-weight: 700; }
 .standings-table .your-team-row th { font-weight: 700; }
 .standings-table .playoff-cutoff-row > * { border-bottom: 3px solid var(--green-dark); }
+.roster-hint { margin: 18px 0; font-weight: 700; }
+.league-roster-link { background: none; border: none; color: inherit; text-align: left; font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; overflow-wrap: anywhere; cursor: pointer; min-height: 44px; }
+.league-roster header { display: flex; justify-content: space-between; align-items: start; gap: 6px; }
+.league-roster h2 { overflow-wrap: anywhere; }
+.league-roster header button { flex: none; background: #fae8c9; color: #493021; font-size: 26px; width: 44px; height: 44px; border: none; border-radius: 50%; cursor: pointer; }
+.league-roster .club-wallet { background: #143d43; color: white; font-size: .94rem; text-align: center; padding: 10px; border-radius: 10px; }
+.league-roster ul { list-style: none; padding: 0; }
+.league-roster li > * { display: block; width: 100%; font: inherit; text-align: left; color: inherit; padding: 12px; background: white; border: 1px solid #ddc7a7; border-radius: 12px; margin-top: 8px; overflow-wrap: anywhere; }
+.league-roster li button { cursor: pointer; }
+.league-roster li button:hover { background: #fff3d7; border-color: #a95721; }
+.league-roster b { float: right; background: #ffda85; padding: 1px 7px; border-radius: 6px; }
+.league-roster small { display: block; clear: both; padding-top: 5px; line-height: 1.5; }
+.league-roster h3 { margin-top: 20px; overflow-wrap: anywhere; }
+.league-roster input[type=number] { width: 100%; font: inherit; padding: 10px; border: 2px solid #ac8761; border-radius: 10px; }
+.league-roster .btn { width: 100%; margin: 8px 0 0; }
+.league-roster .btn-primary:hover:not(:disabled) { background: #ffd270; color: #392611; }
+.league-roster .btn:not(.btn-primary) { background: #e9f1f1; color: #143d43; }
 .league-team-standing { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; }
 .league-playoff-chance { color: var(--text); font-size: .875rem; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .league-team-dot { display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; }

@@ -1,0 +1,65 @@
+import { playerAverage } from '../data/players.js';
+import { TEAM_CHOICES } from '../data/teams.js';
+import { MAX_TEAM } from './cardPacks.js';
+import { getLeague, PLAYER_TEAM_ID } from './league.js';
+
+const positions = ['P', 'C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF'];
+const first = 'Nico Miles Theo Luis Caleb Kai Owen Dante Eli Finn Jesse Max Omar Ben Ty Leo Hugo Jay Andre Marco Sam Jude'.split(' ');
+const last = 'Banks Cruz Brooks Vega Park Reyes Ford Moon Chen Lewis Reed Flores Rivera Lake Fox Soto Hill Bell Stone Woods King Young Diaz Ross West Cole Santos Silva Walker Green Grant'.split(' ');
+
+// Only save changes to the starting nine. team.roster holds earlier transfers.
+function starter(team, position, slot) {
+  const generation = team.callUps?.[position] || 0;
+  const club = TEAM_CHOICES.findIndex((t) => t.id === team.id);
+  const n = club * positions.length + slot + generation * 271;
+  let seed = n + 1;
+  function skill() {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return 3 + ((seed >>> 12) % 6);
+  }
+  const name = first[(n * 7) % first.length] + ' ' + last[(n * 5) % last.length];
+  return {
+    id: 'league-' + team.id + '-' + position + '-' + generation,
+    name, position, tier: 'starter',
+    batting: skill(), pitching: position === 'P' ? 5 + skill() % 5 : skill() - 2,
+    fielding: skill(), speed: skill(),
+  };
+}
+
+export function teamPlayers(profile, team) {
+  if (team.id === PLAYER_TEAM_ID) return profile.roster;
+  return [...(team.roster || []), ...positions.map((pos, i) => starter(team, pos, i))];
+}
+
+export function makeOffer(profile, teamId, playerId, amount) {
+  const league = getLeague(profile);
+  const team = league.teams.find((t) => t.id === teamId && t.id !== PLAYER_TEAM_ID);
+  if (!team || !Number.isInteger(amount) || amount < 1 || amount > 150
+    || !(profile.coins >= amount) || profile.roster.length >= MAX_TEAM
+    || profile.roster.some((p) => p.id === playerId)) return { status: 'invalid' };
+
+  const player = teamPlayers(profile, team).find((p) => p.id === playerId);
+  if (!player) return { status: 'invalid' };
+  // An overall 4 takes 60 coins, a 7 takes 105, and a perfect 10 takes 150.
+  const minimum = Math.ceil(playerAverage(player) * 15);
+  if (amount < minimum) return { status: 'declined' };
+
+  const seller = { ...team };
+  if (team.roster?.some((p) => p.id === playerId)) {
+    seller.roster = team.roster.filter((p) => p.id !== playerId);
+  } else {
+    const pos = player.position;
+    seller.callUps = { ...team.callUps, [pos]: (team.callUps?.[pos] || 0) + 1 };
+  }
+  const signed = { ...player, position: null };
+  delete signed.transferPrice;
+  return {
+    status: 'accepted',
+    updates: {
+      coins: profile.coins - amount,
+      roster: [...profile.roster, signed],
+      lineup: [...(profile.lineup || profile.roster.map((p) => p.id)), playerId],
+      league: { ...league, teams: league.teams.map((t) => t.id === teamId ? seller : t) },
+    },
+  };
+}

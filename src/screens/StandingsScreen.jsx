@@ -1,8 +1,11 @@
+import { useState } from 'react';
+import LeagueRoster from './LeagueRoster';
 import { getLeagueSeason, getNextLeagueGame, getPlayoffOdds, getStandings, PLAYER_TEAM_ID, PLAYOFF_TEAMS } from '../game/league';
 import HalloweenDecorations from './HalloweenDecorations';
 import ThanksgivingDecorations from './ThanksgivingDecorations';
 
-export default function StandingsScreen({ profile, onBack, onPlay, onNextSeason, season }) {
+export default function StandingsScreen({ profile, onBack, onPlay, onNextSeason, season, onUpdateProfile }) {
+  const [teamId, setTeamId] = useState(null);
   const standings = getStandings(profile);
   const leagueSeason = getLeagueSeason(profile);
   const playoffRates = getPlayoffOdds(profile);
@@ -38,6 +41,9 @@ export default function StandingsScreen({ profile, onBack, onPlay, onNextSeason,
         </section>
         {season?.id === 'halloween' && <HalloweenDecorations garland />}
         {season?.id === 'thanksgiving' && <ThanksgivingDecorations garland />}
+        <p className="roster-hint">Tap a team name to see its players. Offer 1–150 Scholar Coins to sign one!</p>
+        {teamId && <LeagueRoster profile={profile} team={standings.find((t) => t.id === teamId)}
+          onUpdateProfile={onUpdateProfile} onClose={() => setTeamId(null)} />}
         <table className="standings-table">
           <caption>Finish in the top {PLAYOFF_TEAMS} at season end to make the playoffs. You do not need 13 wins. Ranked by winning percentage, then wins, run difference, and team name.</caption>
           <thead><tr><th scope="col">#</th><th scope="col">Team</th><th scope="col">W</th><th scope="col">L</th><th scope="col">T</th><th scope="col">PCT</th></tr></thead>
@@ -49,7 +55,9 @@ export default function StandingsScreen({ profile, onBack, onPlay, onNextSeason,
                   <td>{index + 1}</td>
                   <th scope="row">
                     <div className="league-team-standing">
-                      <span><span className="league-team-dot" style={{ backgroundColor: team.primary }} aria-hidden="true" />{team.name}{team.id === PLAYER_TEAM_ID && <span className="league-you">YOU</span>}</span>
+                      <button className="league-roster-link" aria-haspopup="dialog" onClick={() => setTeamId(team.id)}>
+                        <span className="league-team-dot" style={{ backgroundColor: team.primary }} aria-hidden="true" />{team.name}{team.id === PLAYER_TEAM_ID && <span className="league-you">YOU</span>}
+                      </button>
                       <span className="league-playoff-chance" aria-label={`${team.name}: ${rateLabel} playoff rate`}>Playoffs: {rateLabel}</span>
                     </div>
                   </th>

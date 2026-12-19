@@ -1,8 +1,14 @@
 # Diamond Scholar — Status
 
-**Current state:** Ruben clarified that a top-8 finish is enough to make the playoffs, even with fewer than 13 wins. No 13-win requirement was implemented. The standings caption now says this explicitly and is verified live on phone and desktop widths. His saved +5-per-win/−5-per-loss playoff rate remains unchanged.
+**Current state:** Tap any team name in Team Standings to view its roster. Offers for other teams’ players range from 1 to 150 Scholar Coins. Diamond Packs cost 6 tokens or 1,050 coins. The first-base runner is smaller and closer to the bag.
 
-**Next move:** Refresh https://diamond-scholar.vercel.app and open Team Standings for a playtest.
+**Next move:** Playtest a low offer and a higher offer in Team Standings, then check the new signing in My Team.
+
+## Buying players — 2026-12-19
+
+Ruben chose Scholar Coins and asked for decisions based on skill and offer size. The initial tuning uses the average of the four skills times 15, rounded up. A 6.0 player accepts 90 or more. Declines are free. New signings bat last and start on the bench. The 12-player limit still applies.
+
+Each opponent has nine fictional starters plus any players bought from you. A replacement takes a departing starter’s spot. Transfers persist across seasons. Opponent gameplay and simulated scores are unchanged.
 
 ## Top eight qualifies without a 13-win requirement — 2026-12-12
 

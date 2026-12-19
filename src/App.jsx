@@ -245,7 +245,7 @@ function App() {
     case 'settings':
       return <SettingsScreen profile={freshProfile} onUpdateProfile={updateProfile} onBack={() => setScreen('home')} />;
     case 'standings':
-      return <StandingsScreen season={season} profile={freshProfile} onBack={() => setScreen('home')} onPlay={() => handleNavigate('game')} onNextSeason={handleNextSeason} />;
+      return <StandingsScreen season={season} profile={freshProfile} onUpdateProfile={updateProfile} onBack={() => setScreen('home')} onPlay={() => handleNavigate('game')} onNextSeason={handleNextSeason} />;
     case 'games':
       return <GamesScreen season={season} profile={freshProfile} onBack={() => setScreen('home')} onPlay={() => handleNavigate('game')} onStandings={() => setScreen('standings')} />;
     case 'shop':
