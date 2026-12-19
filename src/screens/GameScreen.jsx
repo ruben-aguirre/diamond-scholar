@@ -54,7 +54,7 @@ const FIELDER_SCALE = 0.75;
 // Base positions on the field, where runners stand when on base AND where
 // the white base bags are drawn. game.bases is [1st, 2nd, 3rd] — same order.
 const BASE_POSITIONS = [
-  { x: 758, y: 274, scale: 0.58 },  // Just inside the painted first-base bag.
+  { x: 758, y: 275, scale: 0.55 },  // Just inside the painted first-base bag.
   { x: 400, y: 295, scale: 0.7 },  // 2nd base — behind the mound
   { x: 245, y: 340, scale: 0.7 },  // 3rd base — left side of infield, deeper than batter
 ];
