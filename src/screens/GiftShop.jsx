@@ -41,7 +41,7 @@ export default function GiftShop({ profile, onUpdateProfile, onBack }) {
           <div className="agent-heading"><h2>Free agents</h2><strong>My team · {profile.roster.length}/{MAX_TEAM}</strong></div>
           <p>These players have played for six years. They can choose any team. Offer a player 1–150 Scholar Coins directly.</p>
           {full && <p className="agent-note">Your team is full. Sell a player in My Team to make room.</p>}
-          {!agents.length && <p className="agent-note">All six free agents have signed!</p>}
+          {!agents.length && <p className="agent-note">All free agents have signed!</p>}
           <div className="agent-grid">
             {agents.map((p) => (
               <article key={p.id}>

@@ -15,6 +15,12 @@ const veterans = [
   ['Jax Porter', '1B', 9, 3, 8, 6],
   ['Eddie Sparks', 'SS', 8, 4, 10, 9],
   ['Milo Vega', 'RF', 10, 6, 9, 9],
+  ['Toby Lane', '2B', 3, 1, 5, 4],
+  ['Diego Lunares', 'LF', 5, 1, 4, 10],
+  ['Brody Knox', '3B', 8, 2, 8, 5],
+  ['Zane Wilder', 'P', 5, 10, 7, 4],
+  ['Mateo Bravo', 'C', 8, 5, 10, 5],
+  ['Cody Comet', 'CF', 9, 5, 9, 10],
 ].map(([name, position, batting, pitching, fielding, speed]) => ({
   id: 'veteran-' + name.toLowerCase().replace(' ', '-'),
   name, position, batting, pitching, fielding, speed, yearsPlayed: 6, tier: 'starter',

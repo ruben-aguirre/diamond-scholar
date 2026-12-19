@@ -14,7 +14,7 @@ Gift Shop remains separate from Card Shop. Trade 10 tokens for 50 Scholar Coins 
 
 ## Gift Shop — 2026-12-19
 
-The initial pool has six fictional veterans with six years each. The same skill rule applies to team and individual offers. Players who accept join the batting order and leave the free agent list for that profile. Selling a signed player sends them to the buying team. Existing rosters stay intact.
+The Gift Shop now has 12 fictional veterans with six years each, covering all nine positions. The same skill rule applies to team and individual offers. Players who accept join the batting order and leave the free agent list for that profile. Selling a signed player sends them to the buying team. Existing rosters stay intact.
 
 ## Player ratings by rank — 2026-12-19
 

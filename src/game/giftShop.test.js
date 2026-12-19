@@ -33,7 +33,22 @@ test('a veteran can decline then sign directly without changing team standings',
   const sold = { ...signed, ...offerPlayer(signed, first.id, getLeague(signed).teams[1].id, 100, 0).updates };
   assert.equal(sold.roster.length, 9);
   assert.equal(offerAgent(sold, first.id, 100).status, 'invalid');
-  assert.equal(availableAgents(profile).length, 6);
+  assert.equal(availableAgents(profile).length, 12);
+});
+
+test('earlier signings stay signed and all six new veterans can join the team', () => {
+  const signedAgents = ['finn-frost', 'rafa-rios', 'will-archer', 'jax-porter', 'eddie-sparks', 'milo-vega']
+    .map(name => 'veteran-' + name);
+  const saved = { ...profile, coins: 150, signedAgents };
+  const newcomers = availableAgents(saved);
+  assert.equal(new Set(newcomers.map(p => p.id)).size, 6);
+  assert.equal(new Set(availableAgents(profile).map(p => p.position)).size, 9);
+  for (const agent of newcomers) {
+    const result = offerAgent(saved, agent.id, 150);
+    assert.equal(result.status, 'accepted');
+    assert.equal(result.updates.roster.at(-1).id, agent.id);
+    assert.equal(availableAgents({ ...saved, ...result.updates }).length, 5);
+  }
 });
 
 test('direct offers require a valid agent, funds, space and a whole number from 1 through 150', () => {
