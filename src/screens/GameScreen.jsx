@@ -54,9 +54,9 @@ const FIELDER_SCALE = 0.75;
 // Base positions on the field, where runners stand when on base AND where
 // the white base bags are drawn. game.bases is [1st, 2nd, 3rd] — same order.
 const BASE_POSITIONS = [
-  { x: 665, y: 285 },  // 1st base — runner stands a little LEFT of the base so the first baseman has room; up the base path, clear of home plate
-  { x: 400, y: 295 },  // 2nd base — on the back of the infield dirt, just behind the mound (2B sits behind the pitcher, but low enough to be on the dirt, not up at his face / the fence)
-  { x: 245, y: 340 },  // 3rd base — left side of infield, deeper than batter
+  { x: 758, y: 274, scale: 0.58 },  // Just inside the painted first-base bag.
+  { x: 400, y: 295, scale: 0.7 },  // 2nd base — behind the mound
+  { x: 245, y: 340, scale: 0.7 },  // 3rd base — left side of infield, deeper than batter
 ];
 
 const SWING_TYPES = [
@@ -2047,7 +2047,7 @@ export default function GameScreen({ profile, onGameEnd, onSaveAndExit, season, 
         for (let i = 0; i < 3; i++) {
           if (game.bases[i] && i !== stealingFrom) {
             const pos = BASE_POSITIONS[i];
-            drawRunner(ctx, pos.x, pos.y, game.isTopHalf ? PLAYER_RUNNER_COLOR : OPP_COLOR);
+            drawRunner(ctx, pos.x, pos.y, game.isTopHalf ? PLAYER_RUNNER_COLOR : OPP_COLOR, pos.scale);
           }
         }
       }
@@ -2061,13 +2061,14 @@ export default function GameScreen({ profile, onGameEnd, onSaveAndExit, season, 
         const t = Math.min(1, elapsed / s.duration);
         const fromPos = BASE_POSITIONS[s.fromIdx];
         const toPos = s.toIdx === 3
-          ? { x: PLATE.x, y: PLATE.y - 10 }
+          ? { x: PLATE.x, y: PLATE.y - 10, scale: 0.7 }
           : BASE_POSITIONS[s.toIdx];
 
         // Runner position — straight line from fromPos to toPos
         const runX = fromPos.x + (toPos.x - fromPos.x) * t;
         const runY = fromPos.y + (toPos.y - fromPos.y) * t;
-        drawRunner(ctx, runX, runY, PLAYER_RUNNER_COLOR);
+        const scale = fromPos.scale + (toPos.scale - fromPos.scale) * t;
+        drawRunner(ctx, runX, runY, PLAYER_RUNNER_COLOR, scale);
 
         // Animation finished — resolve the steal (advance runner or out)
         if (t >= 1 && !s.resolved) {
