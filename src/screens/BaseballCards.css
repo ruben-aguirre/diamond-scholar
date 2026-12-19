@@ -1,0 +1,89 @@
+.foil-bronze { --metal:#da824a; --edge:#803820; --glint:#ffdfae; }
+.foil-silver { --metal:#b7c7dc; --edge:#485b80; --glint:#fff; }
+.foil-gold { --metal:#ffc129; --edge:#ad5a08; --glint:#fff6a2; }
+.foil-diamond { --metal:#51dafa; --edge:#2850af; --glint:#eaffff; }
+.foil-pack, .card-stage { position: relative; width: 100%; aspect-ratio: 7 / 10; container-type: inline-size; }
+.foil-pack { filter: drop-shadow(0 8px 6px #122b4936); }
+.foil-wrapper, .baseball-card {
+  --foil: linear-gradient(110deg,var(--edge),var(--metal) 14%,var(--glint) 28%,var(--metal) 40%,var(--edge) 66%,var(--metal) 86%,var(--glint));
+  color: #102846; background: var(--foil); position: absolute; inset: 0; overflow: hidden;
+}
+.foil-wrapper {
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  border-radius: 1cqw; font-weight: 900; font-family: 'Arial Black',Arial,sans-serif;
+  background: linear-gradient(90deg,#fff5,#0002 2%,transparent 5%,transparent 93%,#fff4 96%,#0003 98%,#fff5),
+    repeating-conic-gradient(from 16deg at 50% 42%,transparent 0 9deg,#fff3 9deg 13deg),var(--foil);
+}
+.foil-diamond .foil-wrapper { background-image: linear-gradient(125deg,#ff99fc69,transparent 35%,#66fffa66 66%,#b798ff99),repeating-conic-gradient(from 45deg,#fff3 0 25%,transparent 0 50%),var(--foil); background-size: cover,26cqw 26cqw,cover; }
+.foil-seal { width: 100%; height: 8%; background: repeating-linear-gradient(90deg,#0004 0 .6cqw,#fff6 .9cqw 1.4cqw,transparent 2cqw 2.6cqw),linear-gradient(#0002,#fff5,#0002); border-block: 1px solid #0003; }
+.foil-logo, .foil-count { font-size: 5cqw; letter-spacing: .3cqw; }
+.foil-logo { background: #102846; color: #fff; margin-top: 2cqw; padding: 1.5cqw 5cqw; transform: skew(-9deg); }
+.foil-logo i { color: var(--metal); }
+.pack-emblem { width: 83%; height: 44%; color: var(--glint); }
+.foil-title {
+  width: 104%; text-align: center; transform: rotate(-5deg); font: italic 1000 14cqw/.99 Arial,sans-serif;
+  text-transform: uppercase; letter-spacing: -.75cqw; color: white; background: #102846;
+  border-block: 1cqw solid var(--glint); padding-block: 2.6cqw;
+}
+.foil-caption { font-size: 6.5cqw; letter-spacing: 1.3cqw; margin-top: 2cqw; }
+.foil-count { font-size: 4.6cqw; margin-bottom: 2cqw; }
+.foil-wrapper::after, .baseball-card::after {
+  content:''; position:absolute; inset:0; pointer-events:none;
+  background: linear-gradient(112deg, transparent 25%,#fff2 28%,transparent 33%,transparent 48%,#fff5 51%,transparent 63%);
+  background-size: 220% 100%; background-position: 8% 0; transition: background-position .75s;
+}
+.pack-card:hover .foil-wrapper::after { background-position: 95% 0; }
+.pack-card > .foil-pack { max-width: 182px; margin: 4px auto 12px; }
+.card-stage { width: min(100%, 268px, 44vh); flex: none; }
+.baseball-card {
+  display:flex; flex-direction:column; padding: 3.2cqw; border-radius: 4cqw; box-shadow: 0 8px 18px #0c173642;
+  border: 1px solid var(--edge); text-align:center;
+}
+.card-photo {
+  position:relative; flex:1; overflow:hidden; border:1.6cqw solid #102846; border-bottom:0;
+  background: linear-gradient(#2a6eca22,#10284633),url('/field/stadium.png') center 20% / auto 155%;
+}
+.card-portrait { position:absolute; width:100%; left:0; bottom:-1%; color:var(--metal); }
+.card-rating { position:absolute; top:0; left:0; display:grid; padding: 1.5cqw 3cqw 4cqw; font-size:4cqw; font-weight:800; background:#102846; color:white; clip-path:polygon(0 0,100% 0,100% 83%,50% 100%,0 83%); }
+.card-rating b { font-size:9cqw; line-height:1; color:var(--glint); }
+.card-tier { position:absolute; bottom:0; right:0; font-weight:800; font-size:5cqw; background:var(--foil); padding:1cqw 4cqw; text-transform:uppercase; border-radius:3cqw 0 0; }
+.baseball-card h2 { background:#102846; color:white; font-size:8cqw; line-height:1.12; padding:2.7cqw 1cqw; }
+.baseball-card dl { display:grid; grid-template-columns:repeat(4,1fr); background:#fffcf2; padding-block:2cqw; font-weight:800; }
+.baseball-card dl div + div { border-left:1px solid #10284640; }
+.baseball-card dt { font-size:4.7cqw; }
+.baseball-card dd { font-size:8.2cqw; line-height:1.1; }
+.baseball-card footer { font-size:4.4cqw; font-weight:800; letter-spacing:.6cqw; padding:1.6cqw 0 0; }
+.baseball-card::after { background-position: 100% 0; }
+.tearing .baseball-card { animation: draw-card 1.65s both; }
+.tearing .baseball-card::after { animation: card-shine .55s 1.05s both; }
+.tear-top, .tear-bottom { position:absolute; inset:0; transform-origin:95% 12%; }
+.tear-top { clip-path:polygon(0 0,100% 0,100% 12%,91% 10%,80% 14%,71% 11%,55% 13%,45% 10%,26% 14%,12% 11%,0 13%); animation: rip-strip 1.4s both; }
+.reveal-panel .reveal-title { position: relative; z-index: 1; }
+.reveal-panel .pack-choice-buttons .btn-primary { background: #08734e; color: white; }
+.reveal-panel .pack-choice-buttons .btn-secondary { color: #16314a; }
+.tear-bottom { clip-path:polygon(0 13%,12% 11%,26% 14%,45% 10%,55% 13%,71% 11%,80% 14%,91% 10%,100% 12%,100% 100%,0 100%); animation: drop-foil 1.55s both; }
+@keyframes rip-strip {
+  0%, 20% {transform:translateY(0)}
+  40% {transform:rotate(13deg) skewX(-12deg)}
+  53% {transform:translate(-4%,-12%) rotate(17deg)}
+  80%,100% {transform:translate(28%,-47%) rotate(-24deg);opacity:0}
+}
+@keyframes drop-foil {
+  0%,20% {transform:none}
+  35% {transform:translateY(2%) rotate(-2deg)}
+  50% {transform:translateY(5%) rotate(1deg);opacity:1}
+  88%,100% {transform:translate(-12%,115%) rotate(12deg);opacity:0}
+}
+@keyframes draw-card {
+  0%,33% {transform:translateY(8%) scale(.83);opacity:0}
+  45% {transform:scale(.84);opacity:1}
+  69% {transform:translateY(-10%) rotate(-5deg) scale(.96)}
+  87% {transform:translateY(1%) rotate(2deg) scale(1.02)}
+  100% {transform:none}
+}
+@keyframes card-shine { from {background-position:0 0} to {background-position:100% 0} }
+@media (prefers-reduced-motion: reduce) {
+  .tearing *, .tearing *::after { animation:none !important; }
+  .tear-top, .tear-bottom { display:none; }
+  .foil-wrapper::after { transition:none; }
+}

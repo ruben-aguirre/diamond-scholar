@@ -2382,11 +2382,8 @@ body {
 .pack-choice-help { text-align: center; line-height: 1.4; color: var(--text-light); margin: 12px 0; }
 .shop-choice-notice { padding: 12px 16px; margin-bottom: 16px; border: 2px solid var(--green); border-radius: var(--radius); background: var(--card); color: var(--text); }
 
-.shop-content {
-  padding: 16px;
-  max-width: 720px;
-  margin: 0 auto;
-}
+.shop-content { padding: 20px 16px; max-width: 1060px; margin: 0 auto; }
+.shop-content .section-help { text-align: center; }
 
 .shop-error {
   background: var(--red);
@@ -2398,33 +2395,16 @@ body {
   margin: 0 0 14px;
 }
 
-.pack-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 14px;
+.pack-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 16px; }
+.pack-card { display: flex; flex-direction: column; align-items: center; padding: 14px 10px; gap: 7px; }
+.pack-card .btn-buy { min-height: 44px; font-size: 1rem; padding: 10px 14px; }
+@media (max-width: 820px) {
+  .pack-grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px 12px; }
+  .pack-card { padding-inline: 0; }
 }
-
-.pack-card {
-  background: var(--card);
-  border: 3px solid;
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  padding: 16px 12px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-}
-
-.pack-emoji {
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 34px;
-  box-shadow: inset 0 -3px 6px rgba(0, 0, 0, 0.2);
+@media (max-width: 400px) {
+  .pack-card .btn-buy { font-size: .9rem; padding: 8px; }
+  .pack-label { text-align: center; }
 }
 
 .pack-label {
@@ -2456,100 +2436,22 @@ body {
 
 /* ---- Reveal overlay ---- */
 .reveal-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.6);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 50;
-  padding: 20px;
+  margin: auto; padding: 0; width: min(365px, 96vw); max-height: 96dvh;
+  border: 0; border-radius: 20px; background: var(--card); color: var(--text);
+  overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
 }
-
+.reveal-backdrop::backdrop { background: #05172cdc; }
 .reveal-panel {
-  background: var(--card);
-  border-radius: var(--radius);
-  padding: 24px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 18px;
-  max-width: 340px;
-  width: 100%;
+  display: flex; flex-direction: column; align-items: center;
+  padding: clamp(12px, 3vh, 22px) 16px; gap: 10px; text-align: center;
 }
-
-.reveal-title {
-  font-weight: 800;
-  font-size: 1.2rem;
-  color: var(--text);
-}
-
-/* Flip card */
-.reveal-card {
-  width: 200px;
-  height: 280px;
-  perspective: 900px;
-}
-
-.reveal-card-inner {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  transform-style: preserve-3d;
-  transition: transform 0.6s ease;
-}
-
-.reveal-card.flipped .reveal-card-inner {
-  transform: rotateY(180deg);
-}
-
-.reveal-card-back,
-.reveal-card-front {
-  position: absolute;
-  inset: 0;
-  backface-visibility: hidden;
-  border-radius: var(--radius);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-}
-
-.reveal-card-back {
-  color: #fff;
-  box-shadow: var(--shadow);
-}
-
-.reveal-back-emoji {
-  font-size: 64px;
-}
-
-.reveal-card-front {
-  background: var(--card);
-  border: 4px solid;
-  transform: rotateY(180deg);
-  gap: 8px;
-  padding: 14px;
-}
-
-.reveal-tier-badge {
-  color: #fff;
-  font-weight: 800;
-  font-size: 0.75rem;
-  padding: 3px 10px;
-  border-radius: 20px;
-}
-
-.reveal-name {
-  font-weight: 800;
-  font-size: 1.1rem;
-  color: var(--text);
-  text-align: center;
-}
-
-.reveal-overall {
-  font-weight: 700;
-  color: var(--text-light);
+.reveal-title { font-size: 1.25rem; font-weight: 800; }
+.reveal-panel .pack-choice-help { margin: 6px auto; font-size: .94rem; }
+.reveal-panel .pack-choice-buttons .btn { padding-inline: 4px; }
+.reveal-panel:has(.swap-area) .card-stage { width: min(43%, 26vh); }
+@media (max-height: 540px) {
+  .reveal-panel { gap: 6px; padding: 10px; }
+  .reveal-panel .pack-choice-help { margin: 0; }
 }
 
 .reveal-stats {

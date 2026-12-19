@@ -2,7 +2,11 @@
 
 **Current state:** After the 20th regular-season game, Team Standings becomes the eight-team playoff bracket. The bracket waits for Start Playoffs. The one-month inactivity rule applies only after that button is pressed.
 
-**Next move:** Playtest the pitching Juice meter and playoff bracket with Ruben and his son.
+**Next move:** Open a Card Shop pack, check the illustrated card and try Keep.
+
+## Baseball cards — 2026-12-19
+
+Bronze, Silver, Gold and Diamond packs show foil wrappers. The top tears off and the player card slides out. The holiday Gold Pack uses the same reveal. The player is saved before the tear starts, so refreshing returns to the same card. Prices, refunds, swaps and team limits are unchanged.
 
 ## Pitcher Juice — 2026-12-19
 

@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { BaseballCard, FoilPack } from './BaseballCards';
 import { canClaimSeasonalPack, claimSeasonalPack } from '../game/seasons';
 import { MAX_TEAM, getPendingPack, purchasePack, resolvePackChoice } from '../game/cardPacks';
 import {
@@ -8,18 +9,11 @@ import {
 
 // The four packs, cheap-to-fancy so kids read them left to right.
 const PACKS = [
-  { tier: 'bronze', label: 'Bronze Pack', emoji: '🥉', color: '#cd7f32', blurb: 'Good players' },
-  { tier: 'silver', label: 'Silver Pack', emoji: '🥈', color: '#9fb3c8', blurb: 'Better players' },
-  { tier: 'gold', label: 'Gold Pack', emoji: '🥇', color: '#e8b23a', blurb: 'Great players' },
-  { tier: 'diamond', label: 'Diamond Pack', emoji: '💎', color: '#4fc3f7', blurb: 'The very best' },
+  { tier: 'bronze', label: 'Bronze Pack', blurb: 'Good players' },
+  { tier: 'silver', label: 'Silver Pack', blurb: 'Better players' },
+  { tier: 'gold', label: 'Gold Pack', blurb: 'Great players' },
+  { tier: 'diamond', label: 'Diamond Pack', blurb: 'The very best' },
 ];
-
-const TIER_COLOR = {
-  bronze: '#cd7f32',
-  silver: '#9fb3c8',
-  gold: '#e8b23a',
-  diamond: '#4fc3f7',
-};
 
 export default function ShopScreen({ profile, onUpdateProfile, onBack, season }) {
   // Paid and free cards survive refreshing until the player chooses.
@@ -34,6 +28,16 @@ export default function ShopScreen({ profile, onUpdateProfile, onBack, season })
   const [swapPick, setSwapPick] = useState(null);
 
   const teamFull = profile.roster.length >= MAX_TEAM;
+  const dialog = useRef(null);
+  useEffect(() => { window.scrollTo(0, 0); }, []);
+  useEffect(() => {
+    if (!reveal) return;
+    dialog.current.showModal();
+    if (flipped) return;
+    const delay = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1650;
+    const timer = setTimeout(() => setFlipped(true), delay);
+    return () => clearTimeout(timer);
+  }, [reveal, flipped]);
 
   function openSeasonalPack() {
     if (openingGift.current || reveal) return;
@@ -47,7 +51,6 @@ export default function ShopScreen({ profile, onUpdateProfile, onBack, season })
     setFlipped(false);
     setSwapPick(null);
     setReveal(gift.seasonalPackReveal);
-    setTimeout(() => setFlipped(true), 400);
   }
 
   function buyPack(pack, currency = 'coins') {
@@ -67,7 +70,6 @@ export default function ShopScreen({ profile, onUpdateProfile, onBack, season })
     setFlipped(false);
     setSwapPick(null);
     setReveal(purchase.shopPackReveal);
-    setTimeout(() => setFlipped(true), 400);
   }
 
   function chooseCard(keep) {
@@ -130,10 +132,8 @@ export default function ShopScreen({ profile, onUpdateProfile, onBack, season })
             const tokenCost = packPrices[pack.tier].tokenCost;
             const canAfford = profile.coins >= cost;
             return (
-              <div key={pack.tier} className="pack-card" style={{ borderColor: pack.color }}>
-                <div className="pack-emoji" style={{ backgroundColor: pack.color }}>
-                  {pack.emoji}
-                </div>
+              <div key={pack.tier} className="pack-card">
+                <FoilPack tier={pack.tier} />
                 <span className="pack-label">{pack.label}</span>
                 <span className="pack-blurb">{pack.blurb}</span>
                 <button
@@ -162,29 +162,10 @@ export default function ShopScreen({ profile, onUpdateProfile, onBack, season })
       </div>
 
       {reveal && (
-        <div className="reveal-backdrop">
-          <div className="reveal-panel" onClick={(e) => e.stopPropagation()}>
-            <span className="reveal-title">Keep this player?</span>
-            <div className={`reveal-card ${flipped ? 'flipped' : ''}`}>
-              <div className="reveal-card-inner">
-                <div className="reveal-card-back" style={{ backgroundColor: TIER_COLOR[reveal.tier] }}>
-                  <span className="reveal-back-emoji">⚾</span>
-                </div>
-                <div className="reveal-card-front" style={{ borderColor: TIER_COLOR[reveal.tier] }}>
-                  <span className="reveal-tier-badge" style={{ backgroundColor: TIER_COLOR[reveal.tier] }}>
-                    {reveal.tier.toUpperCase()}
-                  </span>
-                  <span className="reveal-name">{reveal.player.name}</span>
-                  <span className="reveal-overall">Overall {playerAverage(reveal.player)}</span>
-                  <div className="reveal-stats">
-                    <span>BAT {reveal.player.batting}</span>
-                    <span>PIT {reveal.player.pitching}</span>
-                    <span>FLD {reveal.player.fielding}</span>
-                    <span>SPD {reveal.player.speed}</span>
-                  </div>
-                </div>
-              </div>
-            </div>
+        <dialog className="reveal-backdrop" ref={dialog} aria-labelledby="pack-title" onCancel={e => e.preventDefault()}>
+          <div className="reveal-panel">
+            <span id="pack-title" className="reveal-title" aria-live="polite">{flipped ? 'Keep this player?' : 'Opening your pack…'}</span>
+            <BaseballCard reveal={reveal} opening={!flipped} />
 
             {choosingReplacement && (
               <div className="swap-area">
@@ -205,17 +186,17 @@ export default function ShopScreen({ profile, onUpdateProfile, onBack, season })
                 </div>
               </div>
             )}
-            <p className="pack-choice-help">
+            <p className="pack-choice-help" style={{ visibility: flipped ? 'visible' : 'hidden' }}>
               {reveal.cost > 0
                 ? `Don't Keep returns all ${reveal.cost} ${reveal.currency || 'coins'}.`
                 : 'This pack was free. No coins were spent.'}
             </p>
-            <div className="pack-choice-buttons">
+            <div className="pack-choice-buttons" style={{ visibility: flipped ? 'visible' : 'hidden' }}>
               <button className="btn btn-primary" disabled={!flipped || (choosingReplacement && !swapPick)} onClick={() => chooseCard(true)}>Keep</button>
               <button className="btn btn-secondary" disabled={!flipped} onClick={() => chooseCard(false)}>Don’t Keep</button>
             </div>
           </div>
-        </div>
+        </dialog>
       )}
     </div>
   );
