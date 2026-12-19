@@ -5,6 +5,13 @@ import {
   getPostStudyPhase,
   generatePitch,
   pitchDurationMs,
+  defensePitchDuration,
+  pitcherJuice,
+  pitchLimit,
+  spendJuice,
+  currentPitcher,
+  reliefPitchers,
+  changePitcher,
   resolveBattingSwing,
   advanceRunners,
   checkMercyRule,
@@ -2578,8 +2585,15 @@ export default function GameScreen({ profile, onGameEnd, onSaveAndExit, season, 
       breakY: prof.breakY,
       defense: true,
     };
-    const duration = pitchDurationMs(6, prof.speedMul);  // fixed mid speed — it's YOUR arm
+    if (!pitcherJuice(game)) return;
     const result = calculateDefensePitchResult(pitchSel, target, game.difficulty);
+    launchPitch(pitch, result);
+  }
+
+  function launchPitch(pitch, result) {
+    const duration = defensePitchDuration(game, pitch.speedMul);
+    if (!duration || pitchRef.current || game.outs >= 3) return;
+    setGame(g => spendJuice(g, pitch.type));
     hitBallRef.current = null;
     fielderChaseRef.current = null;
     pitchRef.current = { pitch, startTime: Date.now(), duration, resolved: false, defResult: result };
@@ -2674,7 +2688,6 @@ export default function GameScreen({ profile, onGameEnd, onSaveAndExit, season, 
   function throwFireball() {
     if (pitchRef.current) return;
     if (game.fireballs <= 0 || game.outs >= 3) return;
-    setGame((g) => ({ ...g, fireballs: Math.max(0, g.fireballs - 1) }));
     // Aims at your crosshair but always stays in the zone — a fireball never misses.
     const target = pitchTargetRef.current;
     const pitch = {
@@ -2688,16 +2701,12 @@ export default function GameScreen({ profile, onGameEnd, onSaveAndExit, season, 
       defense: true,
       fireball: true,
     };
-    const duration = pitchDurationMs(6, pitch.speedMul);
     const result = {
       kind: 'strike-swinging',
       description: '🔥 FIREBALL — way too fast! Strike!',
       noBank: true,  // a K finished with a fireball doesn't earn a fireball back
     };
-    hitBallRef.current = null;
-    fielderChaseRef.current = null;
-    pitchRef.current = { pitch, startTime: Date.now(), duration, resolved: false, defResult: result };
-    setDefPitchLive(true);
+    launchPitch(pitch, result);
   }
 
   function finishAiHalf() {
@@ -2924,6 +2933,8 @@ export default function GameScreen({ profile, onGameEnd, onSaveAndExit, season, 
   const pitchLive = game.phase === GAME_PHASES.PITCH_INCOMING;
   const defending = game.phase === GAME_PHASES.AI_BATTING;
   const defensePitchLive = defending && defPitchLive;
+  const juice = pitcherJuice(game);
+  const needsPitcher = defending && !defPitchLive && !juice && game.outs < 3;
 
   return (
     <div className="game-screen v2">
@@ -2932,7 +2943,7 @@ export default function GameScreen({ profile, onGameEnd, onSaveAndExit, season, 
 
       {/* Phase banner */}
       <div className={`phase-banner ${defending ? 'pitching' : 'batting'}`}>
-        {defending ? 'YOU’RE PITCHING — TAP THE ZONE TO AIM' : 'YOU’RE BATTING'}
+        {needsPitcher ? 'OUT OF JUICE — CHANGE PITCHERS' : defending ? 'YOU’RE PITCHING — TAP THE ZONE TO AIM' : 'YOU’RE BATTING'}
       </div>
       <div className="inning-progress">{matchup.playoff && `${matchup.stage} · Game ${matchup.day} · `}Inning {game.inning} of {game.totalInnings} · {getGameDifficulty({ gameDifficulty: game.difficulty }).label}</div>
 
@@ -2945,6 +2956,14 @@ export default function GameScreen({ profile, onGameEnd, onSaveAndExit, season, 
           className="game-field v2"
           onClick={pitchLive ? handleSwing : (defending ? placePitchTarget : undefined)}
         />
+        {defending && (
+          <div className="juice-meter" role="meter" aria-label="Juice" aria-valuemin={0}
+            aria-valuemax={100} aria-valuenow={Math.ceil(juice * 100)}>
+            Juice
+            <span className="juice-track"><i style={{ height: `${juice * 100}%` }} /></span>
+            <small>{Math.ceil(juice * 100)}%</small>
+          </div>
+        )}
         {swingResult && (
           <div className={`swing-result ${swingResult.type}`}>
             {swingResult.description}
@@ -2973,8 +2992,19 @@ export default function GameScreen({ profile, onGameEnd, onSaveAndExit, season, 
         )}
       </div>
 
-      {/* Type selector — swing types when batting, pitch types when pitching */}
-      <div className="swing-types">
+      {defending && <div className="pitcher-label">Pitcher · <strong>{currentPitcher(game)?.name}</strong> · {game.pitchesThrown || 0}/{pitchLimit(game, pitchSel)} pitches</div>}
+      {needsPitcher ? (
+        <label className="relief-picker">
+          Choose a fresh pitcher
+          <select value="" onChange={event => {
+            const id = event.target.value;
+            setGame(g => changePitcher(g, id));
+          }}>
+            <option value="" disabled>Pick a teammate…</option>
+            {reliefPitchers(game).map(p => <option key={p.id} value={p.id}>{p.name} · Pitching {p.pitching}</option>)}
+          </select>
+        </label>
+      ) : <div className={defending ? 'swing-types pitch-types' : 'swing-types'}>
         {(defending ? PITCH_SEL_TYPES : SWING_TYPES).map((s) => {
           const active = defending ? pitchSel === s.id : swingType === s.id;
           return (
@@ -2989,7 +3019,7 @@ export default function GameScreen({ profile, onGameEnd, onSaveAndExit, season, 
             </button>
           );
         })}
-      </div>
+      </div>}
 
       {!defending && (
         <div className="diamond-bat-bar">
@@ -3036,21 +3066,21 @@ export default function GameScreen({ profile, onGameEnd, onSaveAndExit, season, 
             )}
           </>
         )}
-        {defending && (
+        {defending && !needsPitcher && (
           <>
             <button
               className="btn btn-pitch"
               onClick={throwDefensePitch}
-              disabled={defensePitchLive || game.outs >= 3}
+              disabled={defensePitchLive || game.outs >= 3 || !juice}
             >
               Pitch!
             </button>
             {game.fireballs > 0 && (
               <button
                 className="btn btn-swing"
-                style={{ backgroundColor: '#e74c3c', marginLeft: 10 }}
+                style={{ backgroundColor: '#e74c3c', marginTop: 8, animation: 'none' }}
                 onClick={throwFireball}
-                disabled={defensePitchLive || game.outs >= 3}
+                disabled={defensePitchLive || game.outs >= 3 || !juice}
               >
                 {'\u{1F525}'} FIREBALL
               </button>

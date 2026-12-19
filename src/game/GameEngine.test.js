@@ -1,6 +1,54 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { advanceRunners, createGameState, resolveBattingSwing, getPostStudyPhase, GAME_PHASES } from './GameEngine.js';
+import { advanceRunners, createGameState, resolveBattingSwing, getPostStudyPhase, GAME_PHASES,
+  defensePitchDuration, pitcherJuice, spendJuice, PLAYER_PITCH_TYPES, pitchDurationMs,
+  currentPitcher, changePitcher, reliefPitchers } from './GameEngine.js';
+
+test('pitcher changes preserve the situation and require a fresh teammate', () => {
+  const lineup = [{ id: 'a' }, { id: 'b', position: 'P' }, { id: 'c' }];
+  const g = { lineup, phase: GAME_PHASES.AI_BATTING, strikes: 1, balls: 2, outs: 1,
+    bases: [true, false, true], firstPitch: 'Fastball', pitchesThrown: 25, playerScore: 2, aiScore: 3 };
+  assert.equal(currentPitcher(g).id, 'b');
+  assert.equal(changePitcher(g, 'b'), g);
+  const next = changePitcher(g, 'a');
+  assert.deepEqual(next, { ...g, pitcherId: 'a', pitchesThrown: 0, firstPitch: null, mixedAfter: null, tiredPitchers: ['b'] });
+  assert.equal(changePitcher(next, 'c'), next);
+  const saved = JSON.parse(JSON.stringify({ ...next, firstPitch: 'Fastball', pitchesThrown: 25 }));
+  assert.deepEqual(reliefPitchers(saved), [lineup[2]]);
+  const last = changePitcher(saved, 'c');
+  assert.equal(currentPitcher(last).id, 'c');
+  assert.deepEqual(reliefPitchers({ ...last, firstPitch: 'Fastball', pitchesThrown: 25 }), [lineup[1]]);
+});
+
+test('each pitch slows the pitcher and the correct final pitch empties Juice', () => {
+  function check(sequence) {
+    let game = { fireballs: 50 };
+    assert.equal(pitcherJuice(game), 1);
+    assert.equal(defensePitchDuration(game, 0.68), pitchDurationMs(6, 0.68));
+    for (const type of sequence) {
+      const old = game;
+      const speed = PLAYER_PITCH_TYPES[type]?.speedMul ?? 0.34;
+      const duration = defensePitchDuration(old, speed);
+      assert.ok(duration > 0);
+      game = spendJuice(old, type);
+      assert.ok(pitcherJuice(game) < pitcherJuice(old));
+      if (pitcherJuice(game)) assert.ok(defensePitchDuration(game, speed) > duration);
+      assert.equal(game.pitchesThrown, (old.pitchesThrown ?? 0) + 1);
+    }
+    assert.equal(pitcherJuice(game), 0);
+    assert.equal(defensePitchDuration(game, 0.68), null);
+    for (const type of ['Fastball', 'Fireball', 'Slider', 'Slow Curve']) {
+      assert.equal(spendJuice(game, type), game);
+    }
+  }
+  check(Array(25).fill('Fastball'));
+  check(Array(30).fill('Slider'));
+  check(Array(40).fill('Slow Curve'));
+  check([...Array(24).fill('Fastball'), 'Fireball']);
+  check([...Array(24).fill('Fastball'), ...Array(26).fill('Slider')]);
+  check(Array.from({length: 50}, (_, i) => ['Fastball','Slow Curve','Slider'][i % 3]));
+  check([...Array(39).fill('Slow Curve'), ...Array(11).fill('Fireball')]);
+});
 
 const pitch = { x: 0, y: 0 };
 const batter = { batting: 3 };

@@ -2,7 +2,11 @@
 
 **Current state:** After the 20th regular-season game, Team Standings becomes the eight-team playoff bracket. The bracket waits for Start Playoffs. The one-month inactivity rule applies only after that button is pressed.
 
-**Next move:** Playtest the playoff bracket and a series with Ruben and his son.
+**Next move:** Playtest the pitching Juice meter and playoff bracket with Ruben and his son.
+
+## Pitcher Juice — 2026-12-19
+
+One pitcher can throw 25 fastballs, 30 sliders or 40 slow curves. Mixing types before running out stretches the remaining Juice to 50 total pitches. Fireballs count as fastballs. Pitch speed decreases as Juice drops. At zero, choose a fresh teammate. The change lasts for this game only. Pause keeps the count and Juice. If everyone pitches, the longest-rested teammate becomes available again.
 
 ## Playoffs — 2026-12-19
 

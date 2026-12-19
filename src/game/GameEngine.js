@@ -20,6 +20,7 @@ export function createGameState(profile) {
     totalInnings: getGameInnings(profile),
     difficulty: getGameDifficulty(profile).id,
     isTopHalf: true,
+    pitchesThrown: 0,
     outs: 0,
     strikes: 0,
     balls: 0,
@@ -161,6 +162,63 @@ export function pitchDurationMs(teamAvg, speedMul = 1, difficulty = 'easy') {
   const clamped = Math.max(2, Math.min(10, teamAvg));
   const base = 2400 - (clamped - 3) * 200;
   return Math.round(base * speedMul * getGameDifficulty({ gameDifficulty: difficulty }).pitchSpeed);
+}
+
+export const MIXED_LIMIT = 50;
+const pitchLimits = { Fastball: 25, Slider: 30, 'Slow Curve': 40 };
+
+export function pitchLimit(game, selected) {
+  return game.mixedAfter != null ? MIXED_LIMIT : pitchLimits[game.firstPitch ?? selected];
+}
+
+export function spendJuice(game, type) {
+  const kind = type === 'Fireball' ? 'Fastball' : type;
+  if (!pitchLimits[kind] || !pitcherJuice(game) || (type === 'Fireball' && !game.fireballs)) return game;
+  const count = game.pitchesThrown ?? 0;
+  const firstPitch = game.firstPitch ?? kind;
+  return {
+    ...game, firstPitch, pitchesThrown: count + 1,
+    mixedAfter: game.mixedAfter ?? (kind !== firstPitch ? count : null),
+    fireballs: type === 'Fireball' ? game.fireballs - 1 : game.fireballs,
+  };
+}
+
+export function currentPitcher(game) {
+  return game.lineup.find(p => p.id === game.pitcherId)
+    || game.lineup.find(p => p.position === 'P') || game.lineup[0];
+}
+
+export function reliefPitchers(game) {
+  const others = game.lineup.filter(p => p.id !== currentPitcher(game)?.id);
+  const fresh = others.filter(p => !game.tiredPitchers?.includes(p.id));
+  // If the whole roster pitched, the longest-rested teammate can return.
+  return fresh.length ? fresh : others.filter(p => p.id === game.tiredPitchers?.[0]);
+}
+
+export function changePitcher(game, id) {
+  if (game.phase !== GAME_PHASES.AI_BATTING || game.outs >= 3 || pitcherJuice(game)
+    || !reliefPitchers(game).some(p => p.id === id)) return game;
+  const rested = (game.tiredPitchers || []).filter(playerId => playerId !== id);
+  return { ...game, pitcherId: id, pitchesThrown: 0, firstPitch: null, mixedAfter: null,
+    tiredPitchers: [...rested, currentPitcher(game).id] };
+}
+
+export function pitcherJuice(game) {
+  const count = game.pitchesThrown ?? 0;
+  if (!count) return 1;
+  const limit = pitchLimits[game.firstPitch];
+  if (game.mixedAfter == null) return Math.max(0, (limit - count) / limit);
+  // Spread the remaining Juice over the rest of the 50 pitches without a refill.
+  const atSwitch = (limit - game.mixedAfter) / limit;
+  return atSwitch * Math.max(0, MIXED_LIMIT - count) / (MIXED_LIMIT - game.mixedAfter);
+}
+
+export function defensePitchDuration(game, speedMul) {
+  const remaining = pitcherJuice(game);
+  if (!remaining) return null;
+  // Start at normal speed and approach 60% as the bar empties.
+  const speed = 0.6 + 0.4 * remaining;
+  return pitchDurationMs(6, speedMul) / speed;
 }
 
 // Swing type modifiers
