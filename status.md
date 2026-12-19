@@ -1,8 +1,12 @@
 # Diamond Scholar — Status
 
-**Current state:** Tap any team name in Team Standings to view its roster. Offers for other teams’ players range from 1 to 150 Scholar Coins. Diamond Packs cost 6 tokens or 1,050 coins. The first-base runner is smaller and closer to the bag.
+**Current state:** Gift Shop is a separate clubhouse choice. Trade 10 tokens for 50 Scholar Coins or offer 1–150 Scholar Coins directly to a free agent. Card Shop still sells packs and handles holiday gifts.
 
-**Next move:** Compare eighth and ninth place in Team Standings, then try signing a player and check My Team.
+**Next move:** Try the token exchange and a free agent offer, then check the batting order in My Team.
+
+## Gift Shop — 2026-12-19
+
+The initial pool has six fictional veterans with six years each. The same skill rule applies to team and individual offers. Players who accept join the batting order and leave the free agent list for that profile. Selling a signed player sends them to the buying team. Existing rosters stay intact.
 
 ## Player ratings by rank — 2026-12-19
 

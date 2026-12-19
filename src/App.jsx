@@ -5,6 +5,7 @@ import ProfileSelect from './screens/ProfileSelect';
 import HomeScreen from './screens/HomeScreen';
 import TeamScreen from './screens/TeamScreen';
 import ShopScreen from './screens/ShopScreen';
+import GiftShop from './screens/GiftShop';
 import DraftScreen from './screens/DraftScreen';
 import GameIntro from './screens/GameIntro';
 import PracticeScreen from './screens/PracticeScreen';
@@ -248,6 +249,8 @@ function App() {
       return <StandingsScreen season={season} profile={freshProfile} onUpdateProfile={updateProfile} onBack={() => setScreen('home')} onPlay={() => handleNavigate('game')} onNextSeason={handleNextSeason} />;
     case 'games':
       return <GamesScreen season={season} profile={freshProfile} onBack={() => setScreen('home')} onPlay={() => handleNavigate('game')} onStandings={() => setScreen('standings')} />;
+    case 'gift-shop':
+      return <GiftShop profile={freshProfile} onUpdateProfile={updateProfile} onBack={() => setScreen('home')} />;
     case 'shop':
       return <ShopScreen season={season} profile={freshProfile} onUpdateProfile={updateProfile} onBack={() => setScreen('home')} />;
     case 'draft':

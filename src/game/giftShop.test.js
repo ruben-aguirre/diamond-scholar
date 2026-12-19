@@ -1,0 +1,47 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { starterRoster } from '../data/players.js';
+import { availableAgents, exchangeTokens, offerAgent } from './giftShop.js';
+import { offerPlayer } from './playerSales.js';
+import { getLeague } from './league.js';
+
+const profile = { teamName: 'Archers', tokens: 10, coins: 0, roster: starterRoster, lineup: starterRoster.map(p => p.id) };
+const [first, second] = availableAgents(profile);
+
+test('exchange takes exactly 10 tokens and adds 50 coins even with a full roster', () => {
+  for (const tokens of [undefined, 0, 9, 10.5]) assert.equal(exchangeTokens({ ...profile, tokens }), null);
+  const p = { ...profile, coins: 30, tokens: 21, roster: [...starterRoster, ...starterRoster.slice(0, 3)] };
+  Object.assign(p, exchangeTokens(p));
+  assert.deepEqual(exchangeTokens(p), { coins: 130, tokens: 1 });
+  Object.assign(p, exchangeTokens(p));
+  assert.equal(exchangeTokens(p), null);
+});
+
+test('a veteran can decline then sign directly without changing team standings', () => {
+  const p = { ...profile, ...exchangeTokens(profile) };
+  assert.ok(availableAgents(p).every(a => a.yearsPlayed === 6));
+  assert.equal(offerAgent(p, first.id, 49).status, 'declined');
+  assert.equal(offerAgent(p, second.id, 49).status, 'declined');
+  assert.equal(p.coins, 50);
+  const signed = JSON.parse(JSON.stringify({ ...p, ...offerAgent(p, first.id, 50).updates }));
+  assert.equal(signed.coins, 0);
+  assert.equal(signed.tokens, 0);
+  assert.equal(signed.lineup.at(-1), first.id);
+  assert.deepEqual(signed.roster.at(-1), { ...first, position: null });
+  assert.deepEqual(getLeague(signed), getLeague(p));
+  assert.equal(offerAgent({ ...signed, coins: 150 }, first.id, 150).status, 'invalid');
+  const sold = { ...signed, ...offerPlayer(signed, first.id, getLeague(signed).teams[1].id, 100, 0).updates };
+  assert.equal(sold.roster.length, 9);
+  assert.equal(offerAgent(sold, first.id, 100).status, 'invalid');
+  assert.equal(availableAgents(profile).length, 6);
+});
+
+test('direct offers require a valid agent, funds, space and a whole number from 1 through 150', () => {
+  const p = { ...profile, coins: 200 };
+  for (const n of [0, 1.5, 151, NaN]) assert.equal(offerAgent(p, first.id, n).status, 'invalid');
+  assert.equal(offerAgent(profile, first.id, 1).status, 'invalid');
+  assert.equal(offerAgent(p, 'missing', 100).status, 'invalid');
+  assert.equal(offerAgent(p, first.id, 1).status, 'declined');
+  assert.equal(offerAgent(p, second.id, 150).status, 'accepted');
+  assert.equal(offerAgent({ ...p, roster: [...starterRoster, ...starterRoster.slice(0, 3)] }, second.id, 150).status, 'invalid');
+});

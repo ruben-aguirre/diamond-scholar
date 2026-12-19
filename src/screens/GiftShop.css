@@ -1,0 +1,27 @@
+.menu-card-gift-shop .menu-icon-wrap { background: #ffe8ee; }
+.menu-card-gift-shop::after { background: #d7365a; }
+.gift-shop { min-height: 100vh; color: #16334c; background: #f1f6fa; }
+.gift-shop main { max-width: 1040px; margin: auto; padding: 16px clamp(12px, 3vw, 28px) 36px; }
+.gift-shop p { line-height: 1.5; }
+.gift-wallet, .gift-trade, .agent-heading { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: space-between; }
+.gift-wallet { justify-content: flex-end; font-weight: 700; margin-bottom: 16px; }
+.gift-wallet span, .agent-heading strong { background: white; padding: 7px 12px; border-radius: 24px; font-size: .95rem; }
+.gift-trade { background: linear-gradient(115deg, #102940, #125361); color: white; padding: 24px; border-radius: 20px; margin-bottom: 28px; }
+.gift-trade h2, .agent-heading h2 { font-size: clamp(1.3rem, 3vw, 1.65rem); }
+.gift-trade h2 { margin-bottom: 6px; }
+.gift-trade .btn { color: #382500; background: #ffce51; border: 2px solid white; margin: 0; }
+.gift-shop section .btn:disabled { opacity: .7; cursor: not-allowed; }
+.agent-note { background: #fff1c7; padding: 12px; border-radius: 10px; margin-top: 12px; }
+.agent-heading { margin-bottom: 6px; }
+.agent-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 285px), 1fr)); gap: 16px; margin-top: 18px; }
+.agent-grid article { background: white; padding: 18px; border-radius: 18px; box-shadow: 0 4px 16px #15395012; border-top: 5px solid #21a686; }
+.agent-grid article:nth-child(3n+2) { border-color: #3198db; }
+.agent-grid article:nth-child(3n) { border-color: #f7bb3c; }
+.agent-grid h3 { font-size: 1.22rem; }
+.agent-grid b { background: #fff0bf; border-radius: 8px; padding: 4px 8px; }
+.agent-grid small { color: #48627e; font-size: .95rem; }
+.agent-grid dl { display: flex; justify-content: space-between; text-align: center; margin: 16px 0; }
+.agent-grid dt { font-size: .8rem; text-transform: capitalize; }
+.agent-grid dd { font-weight: 800; font-size: 1.25rem; }
+.agent-grid .btn { width: 100%; background: #155572; color: white; padding-inline: 6px; font-size: 1rem; }
+.agent-grid .btn:hover:not(:disabled) { background: #10354e; }

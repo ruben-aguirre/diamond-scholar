@@ -3,18 +3,19 @@ import { playerAverage } from '../data/players';
 import { MAX_TEAM } from '../game/cardPacks';
 import { PLAYER_TEAM_ID } from '../game/league';
 import { makeOffer, teamPlayers } from '../game/playerPurchases';
+import { offerAgent } from '../game/giftShop';
 
 function Skills({ player }) {
   return <small>Bat {player.batting} · Pitch {player.pitching} · Field {player.fielding} · Speed {player.speed}</small>;
 }
 
-export default function LeagueRoster({ profile, team, onUpdateProfile, onClose }) {
+export default function LeagueRoster({ profile, team, agent = null, onUpdateProfile, onClose }) {
   const dialog = useRef(null);
   const sent = useRef(false);
-  const [player, select] = useState(null);
+  const [player, select] = useState(agent);
   const [price, setPrice] = useState('');
   const [answer, setAnswer] = useState(null);
-  const own = team.id === PLAYER_TEAM_ID;
+  const own = team?.id === PLAYER_TEAM_ID;
   const full = profile.roster.length >= MAX_TEAM;
   const amount = Number(price);
   const valid = Number.isInteger(amount) && amount >= 1 && amount <= 150;
@@ -37,7 +38,7 @@ export default function LeagueRoster({ profile, team, onUpdateProfile, onClose }
     event.preventDefault();
     if (sent.current || !valid || amount > balance) return;
     sent.current = true;
-    const offer = (p) => makeOffer(p, team.id, player.id, amount);
+    const offer = (p) => agent ? offerAgent(p, agent.id, amount) : makeOffer(p, team.id, player.id, amount);
     const result = offer(profile);
     if (result.status === 'accepted') onUpdateProfile((p) => offer(p).updates || {});
     setAnswer(result.status);
@@ -46,8 +47,8 @@ export default function LeagueRoster({ profile, team, onUpdateProfile, onClose }
   return (
     <dialog className="player-sale-dialog league-roster" ref={dialog} onCancel={onClose} aria-labelledby="club-name">
       <header>
-        <h2 id="club-name" tabIndex={-1}>{team.name}</h2>
-        <button type="button" aria-label="Close roster" onClick={onClose}>×</button>
+        <h2 id="club-name" tabIndex={-1}>{agent ? 'Free agent offer' : team.name}</h2>
+        <button type="button" aria-label={agent ? 'Close offer' : 'Close roster'} onClick={onClose}>×</button>
       </header>
       <div className="club-wallet">{balance} Scholar Coins · Your team {profile.roster.length}/{MAX_TEAM}</div>
       {!player ? <>
@@ -62,7 +63,7 @@ export default function LeagueRoster({ profile, team, onUpdateProfile, onClose }
           <form onSubmit={submit}>
             <h3>{player.name} · {playerAverage(player).toFixed(1)}/10</h3>
             <Skills player={player} />
-            <p>Stronger players need bigger offers. You only pay if the team says yes.</p>
+            <p>Stronger players need bigger offers. You only pay if {agent ? agent.name : 'the team'} says yes.</p>
             <label htmlFor="club-bid">Your offer in Scholar Coins (1–150)</label>
             <input id="club-bid" type="number" inputMode="numeric" min="1" max="150" step="1" required
               value={price} onChange={(e) => changePrice(e.target.value)} placeholder="1–150" />
@@ -77,7 +78,8 @@ export default function LeagueRoster({ profile, team, onUpdateProfile, onClose }
             </div>
             <button className="btn btn-primary" disabled={!valid || amount > balance || !!answer}>Make offer</button>
           </form>}
-        <button className="btn" onClick={() => { select(null); changePrice(''); }}>Back to roster</button>
+        {agent ? <button className="btn" onClick={onClose}>Back to Gift Shop</button> :
+          <button className="btn" onClick={() => { select(null); changePrice(''); }}>Back to roster</button>}
       </>}
     </dialog>
   );

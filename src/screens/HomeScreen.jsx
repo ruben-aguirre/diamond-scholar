@@ -16,6 +16,7 @@ export default function HomeScreen({ profile, onNavigate, onSwitchProfile, seaso
     { id: 'running-practice', label: 'Running Practice', icon: '&#127939;', enabled: true, description: 'Run the bases' },
     { id: 'shop', label: 'Card Shop', icon: '&#127183;', enabled: true, description: 'Open player packs' },
     { id: 'draft', label: 'Draft Day', icon: '&#128203;', enabled: true, description: 'Find a future star' },
+    { id: 'gift-shop', label: 'Gift Shop', icon: '&#127873;', enabled: true, description: 'Trade tokens · Sign free agents' },
   ];
 
   const record = getLeague(profile).teams[0];

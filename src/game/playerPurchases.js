@@ -46,18 +46,32 @@ export function teamPlayers(profile, team) {
   return [...(team.roster || []), ...positions.map((pos, i) => starter(team, pos, i, rank))];
 }
 
-export function makeOffer(profile, teamId, playerId, amount) {
-  const league = getLeague(profile);
-  const team = league.teams.find((t) => t.id === teamId && t.id !== PLAYER_TEAM_ID);
-  if (!team || !Number.isInteger(amount) || amount < 1 || amount > 150
+export function evaluateSigning(profile, player, amount) {
+  if (!player || !Number.isInteger(amount) || amount < 1 || amount > 150
     || !(profile.coins >= amount) || profile.roster.length >= MAX_TEAM
-    || profile.roster.some((p) => p.id === playerId)) return { status: 'invalid' };
-
-  const player = teamPlayers(profile, team).find((p) => p.id === playerId);
-  if (!player) return { status: 'invalid' };
+    || profile.roster.some((p) => p.id === player.id)) return { status: 'invalid' };
   // An overall 4 takes 60 coins, a 7 takes 105, and a perfect 10 takes 150.
   const minimum = Math.ceil(playerAverage(player) * 15);
   if (amount < minimum) return { status: 'declined' };
+  const signed = { ...player, position: null };
+  delete signed.transferPrice;
+  return {
+    status: 'accepted',
+    updates: {
+      coins: profile.coins - amount,
+      roster: [...profile.roster, signed],
+      lineup: [...(profile.lineup || profile.roster.map((p) => p.id)), player.id],
+    },
+  };
+}
+
+export function makeOffer(profile, teamId, playerId, amount) {
+  const league = getLeague(profile);
+  const team = league.teams.find((t) => t.id === teamId && t.id !== PLAYER_TEAM_ID);
+  if (!team) return { status: 'invalid' };
+  const player = teamPlayers(profile, team).find((p) => p.id === playerId);
+  const result = evaluateSigning(profile, player, amount);
+  if (result.status !== 'accepted') return result;
 
   const seller = { ...team };
   if (team.roster?.some((p) => p.id === playerId)) {
@@ -66,15 +80,6 @@ export function makeOffer(profile, teamId, playerId, amount) {
     const pos = player.position;
     seller.callUps = { ...team.callUps, [pos]: (team.callUps?.[pos] || 0) + 1 };
   }
-  const signed = { ...player, position: null };
-  delete signed.transferPrice;
-  return {
-    status: 'accepted',
-    updates: {
-      coins: profile.coins - amount,
-      roster: [...profile.roster, signed],
-      lineup: [...(profile.lineup || profile.roster.map((p) => p.id)), playerId],
-      league: { ...league, teams: league.teams.map((t) => t.id === teamId ? seller : t) },
-    },
-  };
+  result.updates.league = { ...league, teams: league.teams.map((t) => t.id === teamId ? seller : t) };
+  return result;
 }
