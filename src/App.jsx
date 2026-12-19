@@ -14,6 +14,7 @@ import SettingsScreen from './screens/SettingsScreen';
 import StandingsScreen from './screens/StandingsScreen';
 import GamesScreen from './screens/GamesScreen';
 import { getCalendarLeague } from './game/leagueCalendar';
+import { advancePlayoffs, expirePlayoffs, nextPlayoffGame } from './game/playoffs';
 import { creditStudyTokens } from './game/studyTokens';
 import { getLeague, getLeagueSeason, recordLeagueGame, startNextLeagueSeason } from './game/league';
 import { getSeason } from './game/seasons';
@@ -35,11 +36,34 @@ function App() {
   const [screen, setScreen] = useState('auto'); // auto, setup, select, home, team, game
 
   const activeProfile = profiles.find((p) => p.id === activeProfileId) || null;
+  const deadline = activeProfile?.league?.playoffs?.deadline;
+  useEffect(() => {
+    if (!deadline) return;
+    let timer;
+    function checkDeadline() {
+      clearTimeout(timer);
+      const now = Date.now();
+      if (now < deadline) {
+        timer = setTimeout(checkDeadline, Math.min(86400000, deadline - now));
+        return;
+      }
+      setProfiles(prev => prev.map(p => p.id === activeProfileId && p.league?.playoffs?.deadline === deadline
+        ? { ...p, league: expirePlayoffs(p, now), pausedGame: null } : p));
+    }
+    checkDeadline();
+    window.addEventListener('focus', checkDeadline);
+    document.addEventListener('visibilitychange', checkDeadline);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('focus', checkDeadline);
+      document.removeEventListener('visibilitychange', checkDeadline);
+    };
+  }, [activeProfileId, deadline, setProfiles]);
 
   // Auto-detect what screen to show
   const currentScreen = (() => {
     if (screen === 'setup') return 'setup';
-    if (screen === 'game' && activeProfile && getLeagueSeason(activeProfile).complete) return 'standings';
+    if (screen === 'game' && activeProfile && getLeagueSeason(activeProfile).complete && !nextPlayoffGame(activeProfile)) return 'standings';
     if (screen !== 'auto') return screen;
     if (profiles.length === 0) return 'setup';
     if (!activeProfile) return 'select';
@@ -81,7 +105,8 @@ function App() {
   }
 
   function handleNextSeason() {
-    updateProfile({ league: startNextLeagueSeason(activeProfile) });
+    if (!getLeague(activeProfile).playoffs?.champion) return;
+    updateProfile({ league: startNextLeagueSeason(activeProfile), pausedGame: null });
     setScreen('home');
   }
 
@@ -120,6 +145,7 @@ function App() {
       if (profile.id !== activeProfileId) return profile;
       return {
         ...creditStudyTokens(profile, tokenRewardId, tokensEarned),
+        pausedGame: null,
         coins: profile.coins + (coinsEarned || 0),
         roster: applyBattingStats(profile.roster, battingStats),
         fireballs: fireballs != null ? fireballs : (profile.fireballs || 0),
@@ -130,12 +156,15 @@ function App() {
   }
 
   function handleGameEnd(results) {
+    const now = Date.now();
     setProfiles((prev) => prev.map((profile) => {
       if (profile.id !== activeProfileId) return profile;
-      const league = recordLeagueGame(profile, results);
-      if (league.round === getLeague(profile).round) return profile;
+      const league = results.playoff ? advancePlayoffs(profile, results, now) : recordLeagueGame(profile, results);
+      if (results.playoff && league.playoffs?.expired) return { ...profile, league, pausedGame: null };
+      if (results.playoff ? league === getLeague(profile) : league.round === getLeague(profile).round) return profile;
       return {
         ...creditStudyTokens(profile, results.tokenRewardId, results.tokensEarned),
+        pausedGame: null,
         league,
         coins: profile.coins + results.coinsEarned,
         roster: applyBattingStats(profile.roster, results.battingStats),
@@ -266,9 +295,13 @@ function App() {
         <GameIntro
           season={season}
           profile={freshProfile}
-          onBack={() => setScreen('home')}
+          onBack={() => setScreen(getLeagueSeason(activeProfile).complete ? 'standings' : 'home')}
           onGameEnd={handleGameEnd}
           onSaveAndExit={handleSaveAndExit}
+          onPause={(pausedGame) => {
+            updateProfile({ pausedGame });
+            setScreen(pausedGame.game.playoff ? 'standings' : 'home');
+          }}
           onTokenReward={handleTokenReward}
         />
       );

@@ -367,6 +367,7 @@ export function checkMercyRule(playerScore, aiScore) {
 
 export function getPostStudyPhase(game, correctCount) {
   const lastInning = game.inning >= game.totalInnings;
+  if (lastInning && game.playoff && game.playerScore === game.aiScore) return GAME_PHASES.BATTING;
   if (lastInning && correctCount >= 4) return GAME_PHASES.BONUS_ROUND;
   if (lastInning || checkMercyRule(game.playerScore, game.aiScore)) return GAME_PHASES.GAME_OVER;
   return GAME_PHASES.BATTING;

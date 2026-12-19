@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import LeagueRoster from './LeagueRoster';
+import Playoffs from './Playoffs';
 import { getLeagueSeason, getNextLeagueGame, getPlayoffOdds, getStandings, PLAYER_TEAM_ID, PLAYOFF_TEAMS } from '../game/league';
 import HalloweenDecorations from './HalloweenDecorations';
 import ThanksgivingDecorations from './ThanksgivingDecorations';
@@ -11,6 +12,7 @@ export default function StandingsScreen({ profile, onBack, onPlay, onNextSeason,
   const playoffRates = getPlayoffOdds(profile);
   const matchup = getNextLeagueGame(profile);
   const rank = standings.findIndex((team) => team.id === PLAYER_TEAM_ID) + 1;
+  if (leagueSeason.complete) return <Playoffs {...{ profile, onBack, onPlay, onNextSeason, onUpdateProfile, standings }} />;
   return (
     <div className="standings-screen">
       <header className="screen-header" style={{ backgroundColor: profile.teamColor.primary }}>
@@ -22,22 +24,13 @@ export default function StandingsScreen({ profile, onBack, onPlay, onNextSeason,
         {season?.id === 'thanksgiving' && <ThanksgivingDecorations />}
         <div className="standings-intro">
           <span className="home-section-kicker">DIAMOND SCHOLAR LEAGUE</span>
-          <h2>{leagueSeason.complete ? 'Final standings!' : '15 teams. 20 games. One climb to the top!'}</h2>
+          <h2>15 teams. 20 games. One climb to the top!</h2>
           <p>Your team is #{rank} of 15. The other 14 teams are computer teams.</p>
           <p>Season {leagueSeason.number} · {leagueSeason.gamesPlayed} of {leagueSeason.totalGames} games finished.</p>
         </div>
-        <section className="league-matchup" aria-label={leagueSeason.complete ? 'Season results' : 'Next game'}>
-          {leagueSeason.complete ? (
-            <>
-              <div><strong>🏆 Season champion: {standings[0].name}</strong><p>All 20 games are finished! A new season starts fresh standings. Keep your players and rewards.</p></div>
-              <button className="btn btn-primary" onClick={onNextSeason}>Start Next Season</button>
-            </>
-          ) : (
-            <>
-              <div><strong>Game {matchup.day} of {matchup.totalGames}: {matchup.opponent.name}</strong><p>Your record updates when you finish a game and return home.</p></div>
-              <button className="btn btn-primary" onClick={onPlay}>Play Ball!</button>
-            </>
-          )}
+        <section className="league-matchup" aria-label="Next game">
+          <div><strong>Game {matchup.day} of {matchup.totalGames}: {matchup.opponent.name}</strong><p>Your record updates when you finish a game and return home.</p></div>
+          <button className="btn btn-primary" onClick={onPlay}>{profile.pausedGame ? 'Resume Game' : 'Play Ball!'}</button>
         </section>
         {season?.id === 'halloween' && <HalloweenDecorations garland />}
         {season?.id === 'thanksgiving' && <ThanksgivingDecorations garland />}
@@ -82,7 +75,7 @@ export default function StandingsScreen({ profile, onBack, onPlay, onNextSeason,
           </section>
         )}
         <p className="standings-help">W = wins · L = losses · T = ties · PCT = winning percentage.</p>
-        <p className="standings-help">Your playoff rate starts at 0%. Each win adds 5 percentage points and each loss takes away 5. Ties leave it unchanged. The rate stays between 0% and 100%. Losing at 0% keeps it at 0%; winning the next game brings it to 5%. Every team uses this rule. Playoff games are not available yet.</p>
+        <p className="standings-help">Your playoff rate starts at 0%. Each win adds 5 percentage points and each loss takes away 5. Ties leave it unchanged. The rate stays between 0% and 100%. Losing at 0% keeps it at 0%; winning the next game brings it to 5%. Every team uses this rule. After game 20, open the bracket to start the playoffs.</p>
         <p className="standings-help">Your season lasts 20 finished games. Each game advances one league day. Every team plays at most once per day, and one computer team rests. Your team faces all 14 opponents before any rematches. Ties count as half a win.</p>
         <p className="standings-help">Your league starts at 0–0. Earlier games stay in your career record. Saving and leaving a game early does not change standings.</p>
       </main>

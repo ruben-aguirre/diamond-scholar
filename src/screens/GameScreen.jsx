@@ -1900,25 +1900,25 @@ function drawBatterSprite(ctx, sprites, batSwingT, opponent = false) {
 
 // ---- Component ----
 
-export default function GameScreen({ profile, onGameEnd, onSaveAndExit, season, leagueMatchup, onTokenReward }) {
+export default function GameScreen({ profile, onGameEnd, onSaveAndExit, season, leagueMatchup, onTokenReward, resume, onPause }) {
   const halloween = season?.id === 'halloween';
   const christmas = season?.id === 'christmas';
   const winter = useMemo(() => christmas ? winterBackdrop() : null, [christmas]);
   const [matchup] = useState(() => leagueMatchup || getNextLeagueGame(profile));
-  const [game, setGame] = useState(() => ({ ...createGameState(profile), opponentName: matchup.opponent.name }));
-  const [tokenRewardId] = useState(() => crypto.randomUUID());
-  const earnedTokensRef = useRef(0);
+  const [game, setGame] = useState(() => resume?.game ?? { ...createGameState(profile), playoff: matchup.playoff, opponentName: matchup.opponent.name });
+  const [tokenRewardId] = useState(() => resume?.tokenRewardId ?? crypto.randomUUID());
+  const earnedTokensRef = useRef(game.tokensEarned || 0);
   const settledRef = useRef(false);
-  const [swingType, setSwingType] = useState('normal');
-  const [diamondBatEquipped, setDiamondBatEquipped] = useState(false);
+  const [swingType, setSwingType] = useState(resume?.swingType ?? 'normal');
+  const [diamondBatEquipped, setDiamondBatEquipped] = useState(resume?.diamondBatEquipped ?? false);
   const [swingResult, setSwingResult] = useState(null);
   const [didYouKnow, setDidYouKnow] = useState(null);
   const [studyQuestions, setStudyQuestions] = useState(null);
   // ---- Interactive defense (you pitch) ----
-  const [pitchSel, setPitchSel] = useState('Fastball');  // chosen pitch type
-  const [defBatter, setDefBatter] = useState(1);         // opponent batter number this half
+  const [pitchSel, setPitchSel] = useState(resume?.pitchSel ?? 'Fastball');
+  const [defBatter, setDefBatter] = useState(resume?.defBatter ?? 1);
   const [defPitchLive, setDefPitchLive] = useState(false); // your pitch is in the air
-  const pitchTargetRef = useRef({ x: 0, y: 0 });         // where the kid placed the ball (zone coords)
+  const pitchTargetRef = useRef(resume?.pitchTarget ?? { x: 0, y: 0 });
   const [showExitDialog, setShowExitDialog] = useState(false); // Exit → Save/Close
 
   const canvasRef = useRef(null);
@@ -1941,7 +1941,7 @@ export default function GameScreen({ profile, onGameEnd, onSaveAndExit, season, 
   // (single 10, double 20, triple 30, HR 60); outs add nothing, so a player's
   // average only ever goes UP. Handed to onGameEnd / onSaveAndExit so the
   // profile can fold it into each player's career hit points.
-  const battingStatsRef = useRef({});
+  const battingStatsRef = useRef({ ...resume?.battingStats });
 
   // Add a hit's points to the current batter. Outs don't call this — that's
   // how the average only climbs and never drops.
@@ -2767,6 +2767,7 @@ export default function GameScreen({ profile, onGameEnd, onSaveAndExit, season, 
         ...prev,
         ...tokenPatch,
         inning: prev.inning + 1,
+        totalInnings: Math.max(prev.totalInnings, prev.inning + 1),
         isTopHalf: true,
         outs: 0,
         bases: [false, false, false],
@@ -2791,6 +2792,16 @@ export default function GameScreen({ profile, onGameEnd, onSaveAndExit, season, 
   // Exit button opens a little dialog with two choices:
   //   Save  → keep the hits/at-bats earned so far, then go to My Team stats
   //   Close → never mind, dismiss and keep playing this at-bat
+  function pauseGame() {
+    if (settledRef.current || pitchRef.current || stealAnimRef.current) return;
+    settledRef.current = true;
+    onPause({
+      round: matchup.round, seasonNumber: matchup.seasonNumber, opponentId: matchup.opponent.id,
+      game, tokenRewardId, swingType, diamondBatEquipped, pitchSel, defBatter,
+      pitchTarget: pitchTargetRef.current, battingStats: battingStatsRef.current,
+    });
+  }
+
   function openExitDialog() {
     setShowExitDialog(true);
   }
@@ -2810,6 +2821,7 @@ export default function GameScreen({ profile, onGameEnd, onSaveAndExit, season, 
     if (settledRef.current) return;
     settledRef.current = true;
     onGameEnd({
+      playoff: matchup.playoff,
       leagueRound: matchup.round,
       seasonNumber: matchup.seasonNumber,
       opponentId: matchup.opponent.id,
@@ -2872,7 +2884,7 @@ export default function GameScreen({ profile, onGameEnd, onSaveAndExit, season, 
           </div>
           {game.tokensEarned > 0 && <p className="game-tokens-earned">🎟️ {game.tokensEarned} {game.tokensEarned === 1 ? 'token earned' : 'tokens earned'} and saved!</p>}
           <button className="btn btn-primary btn-big" onClick={handleGameOver}>
-            {matchup.day === matchup.totalGames ? 'Final Standings' : 'Back to Home'}
+            {matchup.playoff || matchup.day === matchup.totalGames ? 'View Playoffs' : 'Back to Home'}
           </button>
         </div>
       </div>
@@ -2922,7 +2934,7 @@ export default function GameScreen({ profile, onGameEnd, onSaveAndExit, season, 
       <div className={`phase-banner ${defending ? 'pitching' : 'batting'}`}>
         {defending ? 'YOU’RE PITCHING — TAP THE ZONE TO AIM' : 'YOU’RE BATTING'}
       </div>
-      <div className="inning-progress">Inning {game.inning} of {game.totalInnings} · {getGameDifficulty({ gameDifficulty: game.difficulty }).label}</div>
+      <div className="inning-progress">{matchup.playoff && `${matchup.stage} · Game ${matchup.day} · `}Inning {game.inning} of {game.totalInnings} · {getGameDifficulty({ gameDifficulty: game.difficulty }).label}</div>
 
       {/* Field scene */}
       <div className="field-wrap">
@@ -3045,7 +3057,8 @@ export default function GameScreen({ profile, onGameEnd, onSaveAndExit, season, 
             )}
           </>
         )}
-        {/* Exit — sits right under Pitch! / Swing!; opens the Save / Close dialog */}
+        {onPause && (pitchReady || (defending && !defPitchLive && game.outs < 3)) &&
+          <button className="btn btn-pause-game" onClick={pauseGame}>Pause &amp; save</button>}
         <button className="btn btn-exit-game" onClick={openExitDialog}>
           &#8592; Exit
         </button>
@@ -3068,7 +3081,7 @@ export default function GameScreen({ profile, onGameEnd, onSaveAndExit, season, 
           <div className="exit-dialog" onClick={(e) => e.stopPropagation()}>
             <h2 className="exit-dialog-title">Leave the game?</h2>
             <p className="exit-dialog-text">
-              <strong>Save</strong> keeps your hits and takes you to your team stats.
+              <strong>Save</strong> keeps your hits and ends this game without a result. To come back between pitches, use Pause &amp; save instead.
               <br />
               <strong>Close</strong> goes back to your game.
             </p>

@@ -1160,6 +1160,7 @@ body {
   background: linear-gradient(180deg, #102a43 0%, #1f4068 60%, #2c5364 100%);
 }
 
+.btn-pause-game { width: 100%; margin-top: 10px; background: #164864; color: white; }
 .btn-exit-game {
   width: 100%;
   margin-top: 10px;

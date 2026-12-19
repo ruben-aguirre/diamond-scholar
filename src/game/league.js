@@ -36,13 +36,14 @@ export function getLeagueSeason(profile) {
 export function startNextLeagueSeason(profile) {
   const league = getLeague(profile);
   const season = getLeagueSeason(profile);
-  if (!season.complete) return league;
+  if (!season.complete || (league.playoffs && !league.playoffs.champion)) return league;
   return {
     ...league,
     round: 0,
     seasonNumber: season.number + 1,
     scheduleStartDate: null,
-    previousSeason: { number: season.number, standings: getStandings(profile) },
+    previousSeason: { number: season.number, standings: getStandings(profile), champion: league.playoffs?.champion },
+    playoffs: null,
     teams: league.teams.map((team) => ({ ...team, ...emptyRecord })),
   };
 }

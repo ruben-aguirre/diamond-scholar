@@ -1,8 +1,16 @@
 # Diamond Scholar — Status
 
-**Current state:** Gift Shop is a separate clubhouse choice. Trade 10 tokens for 50 Scholar Coins or offer 1–150 Scholar Coins directly to a free agent. Card Shop still sells packs and handles holiday gifts.
+**Current state:** After the 20th regular-season game, Team Standings becomes the eight-team playoff bracket. The bracket waits for Start Playoffs. The one-month inactivity rule applies only after that button is pressed.
 
-**Next move:** Try the token exchange and a free agent offer, then check the batting order in My Team.
+**Next move:** Playtest the playoff bracket and a series with Ruben and his son.
+
+## Playoffs — 2026-12-19
+
+Only the top eight qualify. Everyone else can start and follow the bracket. Quarterfinals are best of three and semifinals are best of five. The World Series is best of seven. Ties go to extra innings. The regular-season records and rates stay fixed. The champion is saved with the previous season when a new season starts.
+
+Ruben specified that only starting the tournament starts the timer. Each completed playoff game gives the player another calendar month. The game checks the saved deadline on return and while open. A month of inactivity forfeits the series to the opponent. After elimination the player can advance the remaining teams one game per series at a time. Pause & save between pitches keeps the current game in the same browser profile without extending the deadline.
+
+Gift Shop remains separate from Card Shop. Trade 10 tokens for 50 Scholar Coins or offer 1–150 Scholar Coins directly to a free agent.
 
 ## Gift Shop — 2026-12-19
 

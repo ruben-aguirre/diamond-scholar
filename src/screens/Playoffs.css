@@ -1,0 +1,39 @@
+.postseason { min-height: 100vh; background: #edf4f8; color: #15314a; }
+.postseason main { max-width: 1160px; margin: auto; padding: clamp(12px, 2vw, 26px); }
+.series-banner { padding: clamp(16px, 3vw, 32px); border-radius: 20px; background: linear-gradient(115deg, #11273f, #155761); display: flex; justify-content: space-between; gap: 18px; align-items: center; flex-wrap: wrap; color: white; overflow-wrap: anywhere; }
+.series-banner strong { font-size: .8rem; letter-spacing: .1em; color: #ffda60; }
+.series-banner h2 { font-size: clamp(1.5rem, 3vw, 2rem); margin: 6px 0; }
+.series-banner p { max-width: 62ch; margin-top: 5px; line-height: 1.45; }
+.series-banner .btn { color: #243149; background: #ffce43; padding: 14px 22px; box-shadow: 0 4px #bf7219; border: 2px solid white; }
+.series-banner .btn:hover { background: #ffe087; }
+.series-tree { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 22px 0; }
+.series-tree section, .series-column { display: flex; flex-direction: column; }
+.series-tree header { text-align: center; padding: 10px; border-radius: 12px; background: #dbe6ee; }
+.series-tree h2 { font-size: 1.15rem; }
+.series-tree header p { font-size: .9rem; margin-top: 4px; }
+.series-tree .current-stage header { background: #155761; color: white; }
+.series-column { flex: 1; justify-content: space-around; gap: 14px; padding-top: 14px; }
+.series-tree article { border-radius: 12px; background: white; box-shadow: 0 4px 12px #17395313; position: relative; }
+.series-tree article.your-series { outline: 3px solid #e6a718; }
+.series-tree button, .series-open { min-height: 44px; padding: 8px 12px; display: flex; align-items: center; gap: 10px; text-align: left; color: inherit; background: none; border: none; font: inherit; font-weight: 600; width: 100%; border-radius: 10px; overflow-wrap: anywhere; }
+.series-tree article > :nth-child(2) { border-top: 1px solid #dfebf4; }
+.series-tree button { cursor: pointer; }
+.series-tree button:hover { text-decoration: underline; background: #e8f4ff; }
+.series-tree button b { margin-left: auto; font-size: 1.12rem; }
+.seed-number { flex: none; border-radius: 50%; width: 26px; line-height: 26px; font-size: .85rem; background: #eef3f7; color: #304c69; text-align: center; }
+.series-tree .series-winner { background: #d7f6e6; color: #075639; }
+.series-tree small { display: block; padding: 6px 12px; color: #455c76; line-height: 1.5; }
+.series-key, .series-open { color: #546980; font-size: .9rem; }
+.series-key { text-align: center; }
+@media (min-width: 861px) {
+  .series-column { display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: 1fr; gap: 0; }
+  .series-slot { position: relative; display: grid; align-items: center; min-width: 0; padding-block: 7px; }
+  .series-tree section:not(:last-child) .series-slot::after { content: ''; position: absolute; left: 100%; top: 50%; width: 12px; height: 50%; border: solid #90aabf; border-width: 2px 2px 0 0; }
+  .series-tree section:not(:last-child) .series-slot:nth-child(even)::after { top: auto; bottom: 50%; border-width: 0 2px 2px 0; }
+  .series-tree section:not(:first-child) article::before { content: ''; position: absolute; right: 100%; top: 50%; width: 12px; border-top: 2px solid #90aabf; }
+}
+@media (max-width: 860px) {
+  .series-tree { grid-template-columns: minmax(0, 1fr); }
+  .series-tree .current-stage { order: -1; }
+  .series-banner .btn { width: 100%; }
+}

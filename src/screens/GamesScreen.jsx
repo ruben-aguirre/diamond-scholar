@@ -52,7 +52,7 @@ export default function GamesScreen({ profile, season, onBack, onPlay, onStandin
         {season?.id === 'thanksgiving' && <ThanksgivingDecorations garland />}
         <div className="games-heading">
           <div><span className="home-section-kicker">SEASON {progress.number} · 20 GAMES</span><h2>Your game calendar</h2><p>Pick a date to see who is playing.</p></div>
-          <button className="btn btn-secondary" onClick={onStandings}>Team Standings</button>
+          <button className="btn btn-secondary" onClick={onStandings}>{progress.complete ? 'Playoffs' : 'Team Standings'}</button>
         </div>
         <div className="calendar-toolbar">
           <button className="btn btn-secondary" onClick={() => changeMonth(-1)} aria-label="Previous month">←</button>
@@ -109,11 +109,11 @@ export default function GamesScreen({ profile, season, onBack, onPlay, onStandin
                 ))}
               </ul>
               <p className="calendar-resting">Day off: <strong>#{selectedGame.resting.rank} {selectedGame.resting.name}</strong></p>
-              {selectedGame.status === 'next' && <button className="btn btn-primary" onClick={onPlay}>Play Game {selectedGame.day}</button>}
+              {selectedGame.status === 'next' && <button className="btn btn-primary" onClick={onPlay}>{profile.pausedGame ? 'Resume' : 'Play'} Game {selectedGame.day}</button>}
               {selectedGame.status === 'scheduled' && nextGame && <button className="btn btn-secondary" onClick={() => jumpTo(nextGame.date)}>Go to your next game</button>}
             </>
           ) : <p>No games on this date. Choose a date marked with a game number.</p>}
-          {progress.complete && <button className="btn btn-primary" onClick={onStandings}>Final Standings</button>}
+          {progress.complete && <button className="btn btn-primary" onClick={onStandings}>View Playoffs</button>}
         </section>
         <p className="calendar-key">One game day per date. You can play ahead at your own pace. Every team plays at most once per day.</p>
       </main>

@@ -7,10 +7,12 @@ import { getGameInnings, getGameDifficulty } from '../game/gameSettings';
 import { getLeague, getLeagueSeason, getNextLeagueGame } from '../game/league';
 
 export default function HomeScreen({ profile, onNavigate, onSwitchProfile, season }) {
+  const leagueSeason = getLeagueSeason(profile);
+  const bracket = getLeague(profile).playoffs;
   const menuItems = [
     { id: 'team', label: 'My Team', icon: '&#128101;', enabled: true, description: 'Set your lineup' },
     { id: 'games', label: 'Games', icon: '&#128197;', enabled: true, description: 'Your game calendar' },
-    { id: 'standings', label: 'Team Standings', icon: '&#127942;', enabled: true, description: 'Your 15-team league' },
+    { id: 'standings', label: leagueSeason.complete ? 'Playoffs' : 'Team Standings', icon: '&#127942;', enabled: true, description: leagueSeason.complete ? 'World Series bracket' : 'Your 15-team league' },
     { id: 'batting-practice', label: 'Batting Practice', icon: '&#127951;', enabled: true, description: 'Time your swing' },
     { id: 'fielding-practice', label: 'Fielding Practice', icon: '&#129351;', enabled: true, description: 'Make the right throw' },
     { id: 'running-practice', label: 'Running Practice', icon: '&#127939;', enabled: true, description: 'Run the bases' },
@@ -21,7 +23,6 @@ export default function HomeScreen({ profile, onNavigate, onSwitchProfile, seaso
 
   const record = getLeague(profile).teams[0];
   const gamesPlayed = record.wins + record.losses + record.ties;
-  const leagueSeason = getLeagueSeason(profile);
   const matchup = getNextLeagueGame(profile);
 
   return (
@@ -68,11 +69,11 @@ export default function HomeScreen({ profile, onNavigate, onSwitchProfile, seaso
           {season?.id === 'halloween' && <NightStadium />}
           <div className="home-hero-shade" />
           <div className="home-hero-copy">
-            <span className="home-hero-kicker">&#9918; {leagueSeason.complete ? 'SEASON COMPLETE' : `GAME ${matchup.day} OF ${matchup.totalGames}`}</span>
-            <h2>{leagueSeason.complete ? 'Season complete,' : season?.id === 'thanksgiving' ? 'Gobble up some hits,' : 'Take the field,'}<br />{profile.name}!</h2>
-            <p>{leagueSeason.complete ? 'Your final standings are ready!' : <>Next opponent: <strong>{matchup.opponent.name}</strong></>}</p>
+            <span className="home-hero-kicker">&#9918; {leagueSeason.complete ? 'WORLD SERIES PLAYOFFS' : `GAME ${matchup.day} OF ${matchup.totalGames}`}</span>
+            <h2>{leagueSeason.complete ? (bracket?.champion ? 'Season complete,' : 'Playoff time,') : season?.id === 'thanksgiving' ? 'Gobble up some hits,' : 'Take the field,'}<br />{profile.name}!</h2>
+            <p>{leagueSeason.complete ? (bracket?.champion ? 'See the World Series champion!' : 'Your bracket is waiting for you.') : <>Next opponent: <strong>{matchup.opponent.name}</strong></>}</p>
             <button className="home-play-button" onClick={() => onNavigate(leagueSeason.complete ? 'standings' : 'game')}>
-              <span>{leagueSeason.complete ? 'FINAL STANDINGS' : 'PLAY BALL!'}<small className="home-game-length">{leagueSeason.complete ? '20-game season finished' : `${getGameInnings(profile)} ${getGameInnings(profile) === 1 ? 'inning' : 'innings'} · ${getGameDifficulty(profile).label}`}</small></span>
+              <span>{leagueSeason.complete ? 'VIEW PLAYOFFS' : profile.pausedGame ? 'RESUME GAME' : 'PLAY BALL!'}<small className="home-game-length">{leagueSeason.complete ? '20-game season finished' : profile.pausedGame ? `Inning ${profile.pausedGame.game.inning} · ${profile.pausedGame.game.playerScore}–${profile.pausedGame.game.aiScore}` : `${getGameInnings(profile)} ${getGameInnings(profile) === 1 ? 'inning' : 'innings'} · ${getGameDifficulty(profile).label}`}</small></span>
               <span className="home-play-arrow">&#9654;</span>
             </button>
           </div>
@@ -80,7 +81,7 @@ export default function HomeScreen({ profile, onNavigate, onSwitchProfile, seaso
             <span className="home-record-label">LEAGUE RECORD · W–L–T</span>
             <strong>{record.wins} - {record.losses} - {record.ties}</strong>
             <span>{gamesPlayed} of {leagueSeason.totalGames} games finished</span>
-            <button className="league-standings-link" onClick={() => onNavigate('standings')}>View standings →</button>
+            <button className="league-standings-link" onClick={() => onNavigate('standings')}>{leagueSeason.complete ? 'View playoffs' : 'View standings'} →</button>
           </div>
         </section>
 
