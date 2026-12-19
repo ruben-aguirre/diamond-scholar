@@ -2027,8 +2027,8 @@ export default function GameScreen({ profile, onGameEnd, onSaveAndExit, season, 
         drawInfield(ctx);
       }
       if (winter) {
-        ctx.drawImage(winter, 0, 0);
         drawSnow(ctx, motion.matches ? 0 : time / 1000);
+        ctx.drawImage(winter, 0, 0);
       }
       const pitcherPose = getPitcherPose({
         ready: game.phase === GAME_PHASES.BATTING

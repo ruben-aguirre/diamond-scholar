@@ -6,25 +6,25 @@ function oval(ctx, x, y, w, h, color) {
   ctx.fill();
 }
 
-function cloud(ctx, x, y, scale) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(scale, scale);
-  const shade = ctx.createLinearGradient(0, -63, 0, 12);
+function cloud(ctx) {
+  const shade = ctx.createLinearGradient(0, 0, 0, 111);
   shade.addColorStop(0, '#ffffff');
   shade.addColorStop(0.6, '#e2f2ff');
   shade.addColorStop(1, '#99bddd');
   ctx.fillStyle = shade;
   ctx.beginPath();
-  ctx.moveTo(-107, 4);
-  ctx.bezierCurveTo(-149, 0, -133, -35, -99, -29);
-  ctx.bezierCurveTo(-95, -55, -63, -61, -42, -49);
-  ctx.bezierCurveTo(-19, -91, 47, -79, 53, -40);
-  ctx.bezierCurveTo(76, -54, 101, -39, 103, -24);
-  ctx.bezierCurveTo(141, -32, 151, 6, 112, 7);
-  ctx.bezierCurveTo(60, 15, -60, 10, -107, 4);
+  ctx.moveTo(0, 0);
+  ctx.lineTo(0, 98);
+  ctx.bezierCurveTo(33, 113, 85, 108, 109, 84);
+  ctx.bezierCurveTo(133, 99, 182, 95, 201, 74);
+  ctx.bezierCurveTo(232, 108, 315, 108, 346, 76);
+  ctx.bezierCurveTo(374, 94, 427, 96, 454, 72);
+  ctx.bezierCurveTo(483, 103, 556, 115, 593, 81);
+  ctx.bezierCurveTo(611, 97, 672, 103, 695, 79);
+  ctx.bezierCurveTo(723, 107, 765, 114, 800, 97);
+  ctx.lineTo(800, 0);
+  ctx.closePath();
   ctx.fill();
-  ctx.restore();
 }
 
 function wallLights(ctx) {
@@ -65,9 +65,7 @@ export function winterBackdrop() {
   ctx.fillStyle = haze;
   ctx.fillRect(0, 0, 800, 300);
   ctx.clearRect(188, 165, 98, 84);
-  cloud(ctx, 84, 84, 1.16);
-  cloud(ctx, 362, 69, 0.95);
-  cloud(ctx, 680, 92, 1.31);
+  cloud(ctx);
   wallLights(ctx);
 
   // Snow follows the grass, leaving the mound, paths and batter's box clear.
@@ -89,8 +87,8 @@ export function winterBackdrop() {
   for (const side of [0, 1]) {
     ctx.save();
     if (side) { ctx.translate(800, 0); ctx.scale(-1, 1); }
-    ctx.translate(0, 70);
-    ctx.scale(0.74, 0.86);
+    ctx.translate(0, 15);
+    ctx.scale(0.87, 0.97);
     ctx.fillStyle = '#c8e4f8';
     ctx.fill(new Path2D('M0 364 Q35 361 72 386 Q103 382 147 435 Q172 435 198 500 H0 Z'));
     ctx.fillStyle = '#f3faff';
@@ -103,9 +101,8 @@ export function winterBackdrop() {
 // Fixed seeds keep weather independent of pitch and reward randomness.
 const flakes = Array.from({ length: 200 }, (_, i) => {
   const x = (i * 137.51) % 800;
-  const start = x < 239 ? 87 : x < 505 ? 72 : 98;
-  const origin = x < 239 ? Math.min(x, 205) : x < 505 ? Math.max(258, Math.min(x, 462)) : Math.max(552, x);
-  return { x, origin, start, distance: 290 + (i * 47 % 94) - start,
+  const start = 72;
+  return { x, start, distance: 290 + (i * 47 % 94) - start,
     phase: (i * 0.75487766) % 1, speed: 0.12 + (i % 13) * 0.009, radius: 0.8 + (i % 7) * 0.21 };
 });
 
@@ -115,7 +112,7 @@ export function drawSnow(ctx, seconds) {
   ctx.beginPath();
   for (const f of flakes) {
     const t = (f.phase + seconds * f.speed) % 1;
-    const x = f.origin + (f.x - f.origin) * t + 12 * Math.sin(t * 5 + f.x) + t * 8;
+    const x = f.x + 12 * Math.sin(t * 5 + f.x) + t * 8;
     const y = f.start + t * f.distance;
     if (y > 228 && Math.abs(x - 400) < 85) continue;
     if (x > 184 && x < 291 && y > 160 && y < 253) continue;
