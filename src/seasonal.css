@@ -120,6 +120,21 @@
   box-shadow: 0 3px 10px currentColor;
 }
 .holiday-lights i:nth-child(even) { background: #ba83ff; color: #ba83ff; }
+[data-season='christmas'] .home-content { position: relative; }
+.christmas-groves { pointer-events: none; user-select: none; }
+.christmas-groves svg {
+  position: absolute;
+  width: min(410px, calc((100vw - 1100px) / 2));
+  top: 250px;
+  transform: translateY(-50%);
+}
+.christmas-groves svg:first-child { right: 100%; }
+.christmas-groves svg:last-child { left: 100%; transform: translateY(-50%) scaleX(-1); }
+@media (max-width: 1320px) {
+  .christmas-groves { display: flex; justify-content: space-between; margin: -10px 0 8px; }
+  .christmas-groves svg { position: static; width: min(30%, 105px); transform: none; }
+  .christmas-groves svg:last-child { transform: scaleX(-1); }
+}
 [data-season='christmas'] .holiday-lights i { background: #d83148; color: #d83148; }
 [data-season='christmas'] .holiday-lights i:nth-child(3n) { background: #32b779; color: #32b779; }
 [data-season='christmas'] .holiday-lights i:nth-child(3n + 1) { background: #e8b23a; color: #e8b23a; }

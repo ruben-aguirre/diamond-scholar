@@ -1,4 +1,5 @@
 import { canClaimSeasonalPack } from '../game/seasons';
+import ChristmasDecorations from './ChristmasDecorations';
 import HalloweenDecorations from './HalloweenDecorations';
 import ThanksgivingDecorations from './ThanksgivingDecorations';
 import NightStadium from './NightStadium';
@@ -44,6 +45,7 @@ export default function HomeScreen({ profile, onNavigate, onSwitchProfile, seaso
       </header>
 
       <div className="home-content">
+        {season?.id === 'christmas' && <ChristmasDecorations />}
         {season?.id === 'halloween' && (
           <>
             <HalloweenDecorations />
