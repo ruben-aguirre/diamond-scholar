@@ -76,30 +76,30 @@ test('unaffordable or overlapping purchases and stale card choices are rejected'
   assert.equal(resolvePackChoice(purchased, 'stale-card', false), null);
 });
 
-test('Diamond Pack can cost exactly 1050 coins or exactly 3 tokens', () => {
-  const coinPurchase = buy({ ...profile, coins: 1050, tokens: 3 }, 'diamond');
+test('Diamond Pack can cost exactly 1050 coins or exactly 6 tokens', () => {
+  const coinPurchase = buy({ ...profile, coins: 1050, tokens: 6 }, 'diamond');
   assert.equal(coinPurchase.coins, 0);
-  assert.equal(coinPurchase.tokens, 3);
-  const tokenPurchase = buy({ ...profile, coins: 0, tokens: 3 }, 'diamond', 'tokens');
+  assert.equal(coinPurchase.tokens, 6);
+  const tokenPurchase = buy({ ...profile, coins: 0, tokens: 6 }, 'diamond', 'tokens');
   assert.equal(tokenPurchase.coins, 0);
   assert.equal(tokenPurchase.tokens, 0);
   assert.equal(tokenPurchase.shopPackReveal.tier, 'diamond');
 });
 
 test('token purchases survive refresh and refund tokens, never coins', () => {
-  const original = { ...profile, tokens: 5 };
+  const original = { ...profile, tokens: 8 };
   const reloaded = JSON.parse(JSON.stringify(buy(original, 'diamond', 'tokens')));
   assert.equal(reloaded.tokens, 2);
   assert.equal(reloaded.shopPackReveal.currency, 'tokens');
   const refunded = { ...reloaded, ...resolvePackChoice(reloaded, 'new', false) };
-  assert.equal(refunded.tokens, 5);
+  assert.equal(refunded.tokens, 8);
   assert.equal(refunded.coins, profile.coins);
   assert.deepEqual(refunded.roster, profile.roster);
   assert.equal(resolvePackChoice(refunded, 'new', false), null);
 });
 
 test('keeping a token-paid card charges only tokens and adds the player', () => {
-  const purchased = buy({ ...profile, tokens: 3 }, 'diamond', 'tokens');
+  const purchased = buy({ ...profile, tokens: 6 }, 'diamond', 'tokens');
   const kept = { ...purchased, ...resolvePackChoice(purchased, 'new', true) };
   assert.equal(kept.tokens, 0);
   assert.equal(kept.coins, profile.coins);
@@ -108,12 +108,17 @@ test('keeping a token-paid card charges only tokens and adds the player', () => 
 });
 
 test('each payment method needs its own balance and tokens buy only Diamond Packs', () => {
-  for (const tokens of [undefined, 0, 2]) {
+  for (const tokens of [undefined, 0, 2, 3, 4, 5]) {
     assert.equal(purchasePack({ ...profile, tokens }, 'diamond', 'tokens', makePlayer), null);
   }
-  assert.equal(purchasePack({ ...profile, coins: 1049, tokens: 3 }, 'diamond', 'coins', makePlayer), null);
+  assert.equal(purchasePack({ ...profile, coins: 1049, tokens: 6 }, 'diamond', 'coins', makePlayer), null);
   assert.equal(purchasePack({ ...profile, tokens: 10 }, 'gold', 'tokens', makePlayer), null);
   assert.equal(purchasePack(profile, 'diamond', 'invalid', makePlayer), null);
+});
+
+test('older Diamond Packs refund only the 3 tokens originally paid', () => {
+  const legacy = { ...profile, tokens: 2, shopPackReveal: { player: makePlayer('diamond'), tier: 'diamond', currency: 'tokens', cost: 3 } };
+  assert.equal(resolvePackChoice(legacy, 'new', false).tokens, 5);
 });
 
 test('older paid packs refund the original stored coin price', () => {
